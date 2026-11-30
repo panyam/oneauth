@@ -1070,9 +1070,13 @@ tidy-all: tidy
 #   make release V=v0.3.7        # tag, push and publish
 #   make wait-release V=v0.3.7   # wait for the proxy to serve every module
 #   make verify-install V=v0.3.7 # go install the commands from the proxy
+#
+# v0.2.0 is the first dagbump that strips every replace from the tagged
+# commit, including ones its pin step adds (panyam/devloop#34).
+DAGBUMP ?= GOWORK=off GOFLAGS= go run github.com/panyam/devloop/cmd/dagbump@v0.2.0
 release:
 	@if [ -z "$(V)" ]; then echo "Usage: make release V=vX.Y.Z [NOTES=file]"; exit 1; fi
-	dagbump release --version $(V) $(if $(NOTES),--notes $(NOTES))
+	$(DAGBUMP) release --version $(V) $(if $(NOTES),--notes $(NOTES))
 
 # What `dagbump update` runs after moving a dependency (check: in
 # .dagbump.yaml). It tidies the unpublished modules, which replace the
