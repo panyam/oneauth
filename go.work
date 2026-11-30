@@ -1,4 +1,4 @@
-go 1.26.9
+go 1.26.11
 
 toolchain go1.27.4
 
@@ -37,4 +37,5 @@ replace (
 	github.com/panyam/oneauth/stores/gae v0.3.25 => ./stores/gae
 	github.com/panyam/oneauth/stores/gorm v0.3.25 => ./stores/gorm
 )
+
 // END release-managed replaces
