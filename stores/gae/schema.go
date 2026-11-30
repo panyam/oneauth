@@ -79,7 +79,7 @@ func (io schemaIO) next(ctx context.Context, it *datastore.Iterator, dst any) (*
 	if err != nil {
 		return key, err
 	}
-	upgraded, changed, err := io.reg.Load(key.Kind, props, dst)
+	upgraded, changed, err := io.reg.Load(key, props, dst)
 	if err != nil {
 		return key, err
 	}
@@ -101,7 +101,7 @@ func (io schemaIO) txGet(tx *datastore.Transaction, key *datastore.Key, dst any)
 	if err := tx.Get(key, &props); err != nil {
 		return err
 	}
-	_, _, err := io.reg.Load(key.Kind, props, dst)
+	_, _, err := io.reg.Load(key, props, dst)
 	return err
 }
 

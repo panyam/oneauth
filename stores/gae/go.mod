@@ -6,7 +6,7 @@ toolchain go1.27.4
 
 require (
 	cloud.google.com/go/datastore v1.21.0
-	github.com/panyam/goapplib/dsmigrate v0.7.41
+	github.com/panyam/goapplib/dsmigrate v0.7.45
 	github.com/panyam/oneauth v0.3.25
 	github.com/stretchr/testify v1.12.1
 	golang.org/x/crypto v0.57.0
