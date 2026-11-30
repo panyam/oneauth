@@ -10,9 +10,7 @@
 #      build, such as dagbump's after a dependency update, then compiles
 #      the sibling from this checkout rather than its last tag (issue 583).
 #      dagbump release strips these replaces from the tagged commit, so
-#      `go install <module>@vX` still works. It strips only the replaces
-#      that exist before the release starts, so a missing one would end up
-#      in the tag.
+#      `go install <module>@vX` still works.
 #   2. Every such require names EXPECTED: the version being released when
 #      RELEASING is set (the release's pre_tag hook), otherwise the latest
 #      root tag.
