@@ -20,3 +20,4 @@
 - [feedback_race_tests_must_overlap.md](feedback_race_tests_must_overlap.md) — A race test passes while broken unless the calls overlap; warm the pool, release behind a barrier, and red-check on the real backend. Lesson from the GORM approve race (PR #474, green for 300 runs while broken).
 - [feedback_mutation_restore_from_copy.md](feedback_mutation_restore_from_copy.md) — Restore a mutated file from a saved copy, never `git checkout`, since it holds the PR's uncommitted change. Lesson from PR #487.
 - [Harness browser is not a browser](feedback_harness_browser_is_not_a_browser.md) — OIDF harness ignores CSP/COOP; check browser flows in real Chrome
+- [feedback_wait_for_every_module.md](feedback_wait_for_every_module.md) — Wait for every published module at a tag, not the root alone; the proxy fetches each separately and can cache a failed fetch for hours. Re-run a flaky CI failure unchanged before patching it. Lesson from issues 580 and 584.

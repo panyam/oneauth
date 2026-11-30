@@ -5,10 +5,10 @@ Maintained by /checkpoint: one thread per branch, pruned when the branch merges.
 
 ## At a glance
 
-- No mission is active, and #543 has nothing ready. The next pick goes through `retriage`.
-- No open threads on main. v0.3.24 (2026-11-27) is the latest tag, with #577 (`stores/gae` `WithSchemaRegistry`). #578 (`WithNumericUserKeys`) is merged but unreleased. Next: release v0.3.25. panyam/notation needs both to upgrade its pre-oneauth auth records online.
-- #579 tracks the Windows-only flake in the FS store's admin contract tests, which hit #577 and #578.
-- This run: #578 merged. Dropped the v0.3.20 and v0.3.21 lines, since v0.3.22 to v0.3.24 are out.
+- No mission is active (#409 closed 2026-11-22), and #543 has nothing ready. The next pick goes through `retriage`. No P0 or P1 is open.
+- No open threads on main. v0.3.26 (2026-11-30) is the latest tag. Its tag vulncheck is the first that waits for the proxy (PR 585), so watch the v0.3.27 tag run and `make pushrelease`.
+- #579 tracks the Windows-only flake in the FS store's admin contract tests.
+- This run: PR 585 merged (closes #580, #584); #581 closed, since `762bb9f` shipped in v0.3.26. Dropped the v0.3.24/25 release lines.
 
 ## Across threads
 
