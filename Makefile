@@ -200,8 +200,10 @@ secrets:
 
 # Vulnerability check via govulncheck, over the root module and each
 # published sub-module. The list comes from PUBLISHED in
-# scripts/verify-submodule-deps.sh, as in scripts/release.sh. Each module
-# is scanned with GOWORK=off, against the tagged versions an importer gets.
+# scripts/verify-submodule-deps.sh. Each module is scanned with GOWORK=off.
+# On main the in-repo replaces point each module at this checkout's
+# siblings. A tag has no replaces, so a tag scan reads the tagged siblings
+# an importer gets.
 # docs/site and tests/* aren't published, so they aren't scanned. On a
 # release commit the sub-modules lack go.sum hashes for the new version, so
 # the tag workflow runs this with GOFLAGS=-mod=mod (issue 537). It also
@@ -1059,26 +1061,28 @@ tidy:
 # Alias for consistency with other projects (mcpkit uses this name).
 tidy-all: tidy
 
-# Release: one commit that sets every github.com/panyam/oneauth* require
-# in every published go.mod to V, tagged as V on the root and every
-# sub-module. See scripts/release.sh.
+# Release: dagbump tags the root and every published sub-module at V, as
+# .dagbump.yaml lists them. It pins the oneauth requires to V, commits
+# "release: V", tags a commit without the in-repo replaces, restores them,
+# pushes, creates the GitHub release, and waits for the proxy to serve
+# every module. NOTES=file sets the release notes.
 #
-#   make release V=v0.3.7        # local release commit + tags
-#   make pushrelease V=v0.3.7    # push the tags, record their sums, push main
+#   make release V=v0.3.7        # tag, push and publish
 #   make wait-release V=v0.3.7   # wait for the proxy to serve every module
 #   make verify-install V=v0.3.7 # go install the commands from the proxy
 release:
-	@if [ -z "$(V)" ]; then echo "Usage: make release V=vX.Y.Z"; exit 1; fi
-	@bash scripts/release.sh $(V)
+	@if [ -z "$(V)" ]; then echo "Usage: make release V=vX.Y.Z [NOTES=file]"; exit 1; fi
+	dagbump release --version $(V) $(if $(NOTES),--notes $(NOTES))
 
-# Pushes the tags first, then records V's go.sum hashes (only possible
-# once the tags are published) and pushes main with both commits, so CI
-# never runs on a release commit whose go.sum files lack V.
-pushrelease:
-	@if [ -z "$(V)" ]; then echo "Usage: make pushrelease V=vX.Y.Z"; exit 1; fi
-	@$(MAKE) -s pushtag V=$(V)
-	@bash scripts/record-release-sums.sh $(V)
-	git push origin main
+# What `dagbump update` runs after moving a dependency (check: in
+# .dagbump.yaml). It tidies the unpublished modules, which replace the
+# published ones and so see their new requirements, then builds every
+# published module outside the workspace.
+dagbump-check:
+	@for mod in $$(bash scripts/verify-submodule-deps.sh --unpublished); do \
+		(cd $$mod && GOWORK=off go mod tidy) || exit 1; \
+	done
+	@for mod in . $(SUBMODULES); do (cd $$mod && GOWORK=off go build ./...) || exit 1; done
 
 # Installs every command at V with no workspace, as a user would. The
 # module proxy can take a minute to see new tags.
@@ -1100,29 +1104,6 @@ verify-submodule-deps:
 # Dep count for core module
 deps:
 	@echo "Direct: $$(grep -c '^\t' go.mod) | Transitive: $$(go list -m all 2>/dev/null | wc -l | tr -d ' ')"
-
-# Tag a release across all modules. Usage: make tag V=v0.0.40
-# Sub-modules are tagged with path prefix per Go convention (e.g. stores/gorm/v0.0.40)
-SUB_MODS_TO_TAG := stores/gorm stores/gae saml grpc oauth2 sshkeys cmd/oneauth cmd/oneauth-server cmd/demo-hostapp cmd/demo-resource-server
-tag:
-	@if [ -z "$(V)" ]; then echo "Usage: make tag V=v0.0.40"; exit 1; fi
-	@echo "Tagging $(V) across all modules..."
-	git tag $(V)
-	@for mod in $(SUB_MODS_TO_TAG); do \
-		echo "  $$mod/$(V)"; \
-		git tag $$mod/$(V); \
-	done
-	@echo ""
-	@echo "Tags created locally. Push with: git push origin $(V) $$(echo '$(SUB_MODS_TO_TAG)' | tr ' ' '\n' | sed 's|$$|/$(V)|' | tr '\n' ' ')"
-
-# Push all tags for a version. Usage: make pushtag V=v0.0.40
-pushtag:
-	@if [ -z "$(V)" ]; then echo "Usage: make pushtag V=v0.0.40"; exit 1; fi
-	git push origin $(V)
-	@for mod in $(SUB_MODS_TO_TAG); do \
-		git push origin $$mod/$(V); \
-	done
-	@echo "All tags pushed."
 
 # =============================================================================
 # Static analysis & security scanning
@@ -1149,6 +1130,6 @@ audit: vulncheck secrets
 	unit postgres datastore keycloak zap lint secrets vulncheck \
 	up-all down-all ps-all logs-all updb downdb dblogs testpg upds downds dslogs testds testrealDS fmt fmtcheck server-css \
 	upkcl downkcl kcllogs testkcl upauthlete downauthlete authletelogs uprar downrar upoidf downoidf upoidf-as oidflogs exercise-fapi2 exercise-oidcc exercise-oidccfp exercise-oidcci exercise-oidccfpi exercise-oidcdyn exercise-oidcctp exercise-jarm testoidf testoidf-config oidf-discovery-up conformance conformance-check conformance-report gapcheck deploygae gaelogs integ docs \
-	setup-tools setup-hooks setup ball tallmods tidy tidy-all release pushrelease verify-install wait-release testgh \
-	deps tag pushtag seccheck verify-submodule-deps \
+	setup-tools setup-hooks setup ball tallmods tidy tidy-all release dagbump-check verify-install wait-release testgh \
+	deps seccheck verify-submodule-deps \
 	cover cover-html cover-func cover-all

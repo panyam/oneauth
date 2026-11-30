@@ -27,7 +27,7 @@ Each package has a `SUMMARY.md`. Subsystem gotchas live in a `CLAUDE.md` beside 
 | `docs/site/` | Docsite | [docs/site/CLAUDE.md](docs/site/CLAUDE.md) |
 | `examples/` | 10 progressive examples with demokit | [examples/README.md](examples/README.md) |
 
-Go workspace with sub-modules for heavy backends (`go.work`). Published `go.mod` files carry no `replace` directives, so every command is `go install`-able; `go.work` and its release-managed `replace` block make the checkout build as one workspace. `GOWORK=off` builds a sub-module against the tagged versions it requires. Consumer guide: [docs/MIGRATION.md](docs/MIGRATION.md).
+Go workspace with sub-modules for heavy backends (`go.work`). On main, each published `go.mod` replaces its oneauth siblings with this checkout, so `GOWORK=off` builds the checkout too. Release tags carry no replaces, so every command is `go install`-able at a tag. Consumer guide: [docs/MIGRATION.md](docs/MIGRATION.md).
 
 ## Build & test
 
@@ -42,7 +42,7 @@ make up-all / down-all / ps-all  # every test service (docker-compose.yml + OIDF
 make testgh        # outbound against real GitHub (never in CI; see outbound/CLAUDE.md)
 make testall       # Everything + report
 make fmt / fmtcheck / vulncheck
-make release V=vX.Y.Z  # then make pushrelease / verify-install
+make release V=vX.Y.Z  # dagbump tags, pushes and publishes; then make verify-install
 ```
 
 ## Architecture decisions
@@ -70,7 +70,7 @@ Rationale in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Shipped vs in flight 
 - **gofmt is a CI gate** for every tracked `.go` file in every module. `make fmt` fixes it, and the cleanup commit is in `.git-blame-ignore-revs`.
 - **Keep the `go` directive in lock-step** across `go.work` and every module, since stdlib CVEs need it. `make vulncheck` is the gate.
 - **CodeQL reports errors as PR checks.** It flags `ParseUnverified` on request input even after verification elsewhere, and SHA-256 over a field named like a secret. Take claims from the validator's `TokenInfo`, and compare keys directly.
-- **Every module releases on one tag.** `make release V=vX` writes one commit that sets every `github.com/panyam/oneauth*` require to `vX` and tags all modules on it; `make pushrelease` pushes the tags, records their `go.sum` hashes (a release commit can't hold them), then pushes main; `make verify-install` follows. `make pushrelease` and the tag vulncheck first wait until the proxy serves every module at the tag (`make wait-release`), and a module that never resolves stops them by name (issue 580). Between releases the requires name the last tag, and `verify-submodule-deps` (in `make test` and CI) fails on drift, on a `replace` in a published `go.mod`, or on an unpublished module (`tests/*`, `docs/site`) that doesn't resolve with `GOWORK=off`. `make release` bumps the unpublished modules too (issue 553). New root API can be used by a sub-module in the same PR. Cut every release through `make release`. `verify-submodule-deps` compares against the newest local tag, so run `git fetch --tags` before `make test` after a release.
+- **Every module releases on one tag, through dagbump.** `make release V=vX` runs `dagbump release`, which reads `.dagbump.yaml`. It pins every `github.com/panyam/oneauth*` require to `vX`, tags all modules on a commit with the in-repo replaces stripped, restores them on main, pushes, and waits for the proxy. The tag vulncheck also waits for every module (`make wait-release`, issue 580). Between releases the requires name the last tag, and `verify-submodule-deps` (in `make test` and CI) fails on drift, on a sibling require without its in-repo replace, or on an unpublished module (`tests/*`, `docs/site`) that doesn't resolve with `GOWORK=off` (issues 553, 583). A new published module goes in `.dagbump.yaml`, `PUBLISHED` in that script, and `go.work`. `verify-submodule-deps` compares against the newest local tag, so run `git fetch --tags` before `make test` after a release.
 - **CI runs every module's tests on Windows** (no `-race`). File names, `filepath.IsAbs` and Unix mode bits differ there. A Unix-only test needs `t.Skip` with the reason, and an OS-specific behavior gets a `_windows_test.go` (#502, #505).
 - **Makefile recipes use `$(CURDIR)`, never `$(PWD)`.** `make -C` keeps the caller's `PWD`, so a Docker volume path from `make conformance` pointed into `tests/conformance/` and Docker mounted an empty directory (issue 526).
 - **`docs/conformance/` conflicts on merge** whenever two branches each ran `make conformance`. Take the base side of `report.json`, copy in the suite entries this branch ran, then run `make conformance-report` to re-render `REPORT.md` (PR 562).
