@@ -1,0 +1,17 @@
+# dagbump release config: `make release V=vX` runs `dagbump release`, which reads this.
+# Fields: https://github.com/panyam/devloop/tree/main/cmd/dagbump#per-repo-config
+#
+# Every published module is tagged with the root. Each one replaces its oneauth siblings with
+# this checkout, and strip_replaces tags a commit without those replaces, so `go install ...@vX`
+# works (issue 583). scripts/verify-submodule-deps.sh lists the same modules.
+modules: [., stores/gorm, stores/gae, saml, grpc, oauth2, sshkeys,
+          cmd/oneauth, cmd/oneauth-server, cmd/demo-hostapp, cmd/demo-resource-server]
+strip_replaces: true
+# tests/* and docs/site follow the release. They move every oneauth require to the new version,
+# not only the root's, or GOWORK=off runs there stop at "updates to go.mod needed" (issue 553).
+pin_followers: all
+# Runs after `dagbump update` moves a dependency, in place of `go build ./...` in the touched
+# modules: it tidies the unpublished modules too, which a dependency update can leave stale.
+check: make -s dagbump-check
+hooks:
+  pre_tag: ['RELEASING="$V" make -s verify-submodule-deps']
