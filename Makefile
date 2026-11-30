@@ -204,9 +204,12 @@ secrets:
 # is scanned with GOWORK=off, against the tagged versions an importer gets.
 # docs/site and tests/* aren't published, so they aren't scanned. On a
 # release commit the sub-modules lack go.sum hashes for the new version, so
-# the tag workflow runs this with GOFLAGS=-mod=mod (issue 537).
+# the tag workflow runs this with GOFLAGS=-mod=mod (issue 537). It also
+# passes RELEASE=<tag>, which waits for the proxy to serve every module at
+# that tag before scanning (issue 580).
 PUBLISHED_MODULES = $(shell awk '/^PUBLISHED=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[" ]/,""); print}' scripts/verify-submodule-deps.sh)
 vulncheck:
+	@if [ -n "$(RELEASE)" ]; then bash scripts/wait-for-release.sh $(RELEASE); fi
 	@echo "[vulncheck] Checking for known vulnerabilities..."
 	@fail=0; for mod in . $(PUBLISHED_MODULES); do \
 		echo "[vulncheck] $$mod"; \
@@ -1062,6 +1065,7 @@ tidy-all: tidy
 #
 #   make release V=v0.3.7        # local release commit + tags
 #   make pushrelease V=v0.3.7    # push the tags, record their sums, push main
+#   make wait-release V=v0.3.7   # wait for the proxy to serve every module
 #   make verify-install V=v0.3.7 # go install the commands from the proxy
 release:
 	@if [ -z "$(V)" ]; then echo "Usage: make release V=vX.Y.Z"; exit 1; fi
@@ -1084,6 +1088,11 @@ verify-install:
 		echo "==> go install github.com/panyam/oneauth/$$c@$(V)"; \
 		(cd $$tmp && GOWORK=off GOFLAGS= GOBIN=$$tmp/bin go install github.com/panyam/oneauth/$$c@$(V)) || exit 1; \
 	done; ls $$tmp/bin; rm -rf $$tmp
+
+# Waits until the module proxy serves every published module at V.
+wait-release:
+	@if [ -z "$(V)" ]; then echo "Usage: make wait-release V=vX.Y.Z"; exit 1; fi
+	@bash scripts/wait-for-release.sh $(V)
 
 verify-submodule-deps:
 	@bash scripts/verify-submodule-deps.sh
@@ -1140,6 +1149,6 @@ audit: vulncheck secrets
 	unit postgres datastore keycloak zap lint secrets vulncheck \
 	up-all down-all ps-all logs-all updb downdb dblogs testpg upds downds dslogs testds testrealDS fmt fmtcheck server-css \
 	upkcl downkcl kcllogs testkcl upauthlete downauthlete authletelogs uprar downrar upoidf downoidf upoidf-as oidflogs exercise-fapi2 exercise-oidcc exercise-oidccfp exercise-oidcci exercise-oidccfpi exercise-oidcdyn exercise-oidcctp exercise-jarm testoidf testoidf-config oidf-discovery-up conformance conformance-check conformance-report gapcheck deploygae gaelogs integ docs \
-	setup-tools setup-hooks setup ball tallmods tidy tidy-all release pushrelease verify-install testgh \
+	setup-tools setup-hooks setup ball tallmods tidy tidy-all release pushrelease verify-install wait-release testgh \
 	deps tag pushtag seccheck verify-submodule-deps \
 	cover cover-html cover-func cover-all

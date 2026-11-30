@@ -8,9 +8,9 @@
 # (GOWORK=off, as `make vulncheck` scans each module) does, and fails
 # with "missing go.sum entry" until they are recorded.
 #
-# Waits for the module proxy to serve V, runs GOWORK=off go mod tidy in
-# each published module, checks each builds standalone, and commits the
-# result as "Record V module sums". Nothing is pushed.
+# Waits for the module proxy to serve every module at V, runs GOWORK=off
+# go mod tidy in each published module, checks each builds standalone,
+# and commits the result as "Record V module sums". Nothing is pushed.
 
 set -euo pipefail
 V="${1:?usage: record-release-sums.sh vX.Y.Z}"
@@ -19,15 +19,7 @@ cd "$REPO_ROOT"
 
 PUBLISHED=$(awk '/^PUBLISHED=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[" ]/,""); print}' scripts/verify-submodule-deps.sh)
 
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
-for i in $(seq 1 30); do
-    if (cd "$tmp" && GOWORK=off GOFLAGS= go list -m "github.com/panyam/oneauth@$V" >/dev/null 2>&1); then
-        break
-    fi
-    [ "$i" = 30 ] && { echo "proxy doesn't serve github.com/panyam/oneauth@$V yet; rerun later"; exit 1; }
-    sleep 10
-done
+bash scripts/wait-for-release.sh "$V"
 
 for mod in $PUBLISHED; do
     (cd "$mod" && GOWORK=off go mod tidy)
