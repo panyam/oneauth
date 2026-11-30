@@ -11,13 +11,18 @@ import (
 type AllowList struct {
 	// EmailDomains matches the domain of the `email` claim exactly and
 	// case-insensitively ("example.com" doesn't match "sub.example.com").
-	// The email counts only when `email_verified` is true, unless
-	// AllowUnverifiedEmail is set.
+	// The email counts only when it is verified, unless
+	// AllowUnverifiedEmail is set. It is verified when `email_verified` is
+	// true, or when Entra ID's optional `xms_edov` claim ("email domain
+	// owner verified") is true. Entra leaves `email_verified` out of work
+	// account tokens, and the app registration adds `xms_edov` as an
+	// optional claim.
 	EmailDomains []string
 
-	// AllowUnverifiedEmail accepts an email without `email_verified`.
-	// Set it only for a provider that controls every address in the
-	// domain and omits the claim, as Entra ID does for work accounts.
+	// AllowUnverifiedEmail accepts an email that is not verified. Set it
+	// only for a provider that controls every address in the domain, such
+	// as a single-tenant Entra ID issuer. Adding `xms_edov` to the token is
+	// the narrower fix there.
 	AllowUnverifiedEmail bool
 
 	// Groups matches any value in the GroupsClaim claim, which may be a
@@ -66,6 +71,14 @@ type Decision struct {
 	// a refusal with GroupsOverage set means "unknown", not "not a
 	// member". Resolve fetches them.
 	GroupsOverage bool
+
+	// EmailUnverified reports that the `email` claim is in one of
+	// EmailDomains but is not verified, so the email domain rule could not
+	// match. An app can then tell the person, or its operator, why: the
+	// provider did not verify the address, rather than the person not
+	// being on the list. Like GroupsOverage, it is set whether or not
+	// another rule matched.
+	EmailUnverified bool
 }
 
 // Allows reports whether claims satisfy at least one rule. It is
@@ -80,6 +93,9 @@ func (a AllowList) Allows(claims map[string]any) bool {
 // way.
 func (a AllowList) Decide(claims map[string]any) Decision {
 	d := Decision{GroupsOverage: a.groupsOverage(claims)}
+	if len(a.EmailDomains) > 0 && !a.AllowUnverifiedEmail && a.emailDomainListed(claims) && !emailVerified(claims) {
+		d.EmailUnverified = true
+	}
 	switch {
 	case a.subjectAllowed(claims):
 		d.Rule = RuleSubject
@@ -153,31 +169,50 @@ func (a AllowList) groupsOverage(claims map[string]any) bool {
 }
 
 func (a AllowList) emailAllowed(claims map[string]any) bool {
+	if !a.AllowUnverifiedEmail && !emailVerified(claims) {
+		return false
+	}
+	return a.emailDomainListed(claims)
+}
+
+// emailDomainListed reports whether the `email` claim's domain is one of
+// EmailDomains, verified or not.
+func (a AllowList) emailDomainListed(claims map[string]any) bool {
 	email, _ := claims["email"].(string)
 	at := strings.LastIndex(email, "@")
 	if at <= 0 || at == len(email)-1 {
 		return false
-	}
-	if !a.AllowUnverifiedEmail {
-		// Some providers (AWS Cognito among them) send the string "true".
-		switch v := claims["email_verified"].(type) {
-		case bool:
-			if !v {
-				return false
-			}
-		case string:
-			if v != "true" {
-				return false
-			}
-		default:
-			return false
-		}
 	}
 	domain := email[at+1:]
 	for _, d := range a.EmailDomains {
 		if strings.EqualFold(d, domain) {
 			return true
 		}
+	}
+	return false
+}
+
+// emailVerified reports whether the provider verified the `email` claim:
+// `email_verified` is true, or Entra ID's `xms_edov` is. Some providers
+// (AWS Cognito among them) send `email_verified` as the string "true",
+// and Entra may send `xms_edov` as "1".
+// See: https://learn.microsoft.com/en-us/entra/identity-platform/optional-claims-reference
+func emailVerified(claims map[string]any) bool {
+	switch v := claims["email_verified"].(type) {
+	case bool:
+		if v {
+			return true
+		}
+	case string:
+		if v == "true" {
+			return true
+		}
+	}
+	switch v := claims["xms_edov"].(type) {
+	case bool:
+		return v
+	case string:
+		return v == "true" || v == "1"
 	}
 	return false
 }

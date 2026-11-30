@@ -92,3 +92,45 @@ func TestAllowList_GroupsOverage(t *testing.T) {
 		})
 	}
 }
+
+// Entra ID leaves `email_verified` out of work account tokens, so an
+// email domain rule could never admit one. Its optional `xms_edov` claim
+// ("email domain owner verified") counts as verification instead, and a
+// refusal over an unverified email says so through EmailUnverified.
+// See: https://learn.microsoft.com/en-us/entra/identity-platform/optional-claims-reference
+func TestAllowList_EntraDomainOwnerVerified(t *testing.T) {
+	domain := oidc.AllowList{EmailDomains: []string{"example.com"}}
+	entra := func(extra map[string]any) map[string]any {
+		c := map[string]any{"sub": "u-1", "email": "ada@example.com"}
+		for k, v := range extra {
+			c[k] = v
+		}
+		return c
+	}
+	for name, tc := range map[string]struct {
+		list           oidc.AllowList
+		claims         map[string]any
+		wantAllowed    bool
+		wantUnverified bool
+	}{
+		"xms_edov true admits":                  {list: domain, claims: entra(map[string]any{"xms_edov": true}), wantAllowed: true},
+		"xms_edov as the string 1 admits":       {list: domain, claims: entra(map[string]any{"xms_edov": "1"}), wantAllowed: true},
+		"xms_edov false refuses and says why":   {list: domain, claims: entra(map[string]any{"xms_edov": false}), wantUnverified: true},
+		"no verification refuses and says why":  {list: domain, claims: entra(nil), wantUnverified: true},
+		"email_verified false refuses":          {list: domain, claims: entra(map[string]any{"email_verified": false}), wantUnverified: true},
+		"email_verified as 1 still refuses":     {list: domain, claims: entra(map[string]any{"email_verified": "1"}), wantUnverified: true},
+		"another domain is no unverified match": {list: domain, claims: map[string]any{"sub": "u-1", "email": "ada@other.com"}},
+		"the opt-in admits and is not unverified": {
+			list: oidc.AllowList{EmailDomains: []string{"example.com"}, AllowUnverifiedEmail: true}, claims: entra(nil), wantAllowed: true,
+		},
+		"reported when another rule admits": {
+			list: oidc.AllowList{EmailDomains: []string{"example.com"}, Subjects: []string{"u-1"}}, claims: entra(nil), wantAllowed: true, wantUnverified: true,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			d := tc.list.Decide(tc.claims)
+			assert.Equal(t, tc.wantAllowed, d.Allowed)
+			assert.Equal(t, tc.wantUnverified, d.EmailUnverified)
+		})
+	}
+}
