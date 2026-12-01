@@ -91,7 +91,7 @@ func (s *FSConsentStore) GetConsent(_ context.Context, req *core.GetConsentReque
 		return nil, err
 	}
 	s.mu.Lock()
-	data, err := os.ReadFile(path)
+	data, err := readFile(path)
 	s.mu.Unlock()
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, core.ErrConsentNotFound
@@ -155,7 +155,7 @@ func (s *FSConsentStore) ListConsents(_ context.Context, req *core.ListConsentsR
 		if e.IsDir() || filepath.Ext(name) != ".json" || strings.HasPrefix(name, ".") {
 			continue
 		}
-		data, err := os.ReadFile(filepath.Join(dir, name))
+		data, err := readFile(filepath.Join(dir, name))
 		if err != nil {
 			return nil, err
 		}

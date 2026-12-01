@@ -138,7 +138,7 @@ func (s *FSAppStore) ListApps(ctx context.Context, req *core.ListAppsRequest) (*
 		if e.IsDir() || !strings.HasSuffix(e.Name(), ".json") {
 			continue
 		}
-		data, err := os.ReadFile(filepath.Join(dir, e.Name()))
+		data, err := readFile(filepath.Join(dir, e.Name()))
 		if err != nil {
 			continue
 		}

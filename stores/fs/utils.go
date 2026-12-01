@@ -141,7 +141,7 @@ var ErrKeyCollision = errors.New("fs: key maps to a file that holds a different 
 // through safeName and osFileName, and on a case-insensitive file system
 // (Windows, and macOS by default) through letter case too. See issue 505.
 func readKeyed[T any](path, want string, keyOf func(*T) string) (*T, error) {
-	data, err := os.ReadFile(path)
+	data, err := readFile(path)
 	if os.IsNotExist(err) {
 		return nil, nil
 	}

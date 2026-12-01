@@ -48,7 +48,7 @@ func (s *FSPushedAuthorizationRequestStore) path(uri string) string {
 // read loads uri's record, with RequestURI filled back in from the
 // argument. A missing file is core.ErrPushedRequestNotFound.
 func (s *FSPushedAuthorizationRequestStore) read(uri string) (*core.PushedAuthorizationRequest, error) {
-	data, err := os.ReadFile(s.path(uri))
+	data, err := readFile(s.path(uri))
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, core.ErrPushedRequestNotFound
 	}
@@ -177,7 +177,7 @@ func (s *FSPushedAuthorizationRequestStore) CleanupExpiredPushedRequests(_ conte
 			continue
 		}
 		p := filepath.Join(s.dir(), e.Name())
-		data, err := os.ReadFile(p)
+		data, err := readFile(p)
 		if err != nil {
 			continue
 		}

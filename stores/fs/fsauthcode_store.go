@@ -55,7 +55,7 @@ func (s *FSAuthorizationCodeStore) path(code string) string {
 // read loads code's record, with Code filled back in from the argument.
 // A missing file is core.ErrAuthorizationCodeNotFound.
 func (s *FSAuthorizationCodeStore) read(code string) (*core.AuthorizationCode, error) {
-	data, err := os.ReadFile(s.path(code))
+	data, err := readFile(s.path(code))
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, core.ErrAuthorizationCodeNotFound
 	}
@@ -210,7 +210,7 @@ func (s *FSAuthorizationCodeStore) CleanupExpired(_ context.Context, _ *core.Cle
 			continue
 		}
 		p := filepath.Join(s.dir(), e.Name())
-		data, err := os.ReadFile(p)
+		data, err := readFile(p)
 		if err != nil {
 			continue
 		}

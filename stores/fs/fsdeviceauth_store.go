@@ -344,7 +344,7 @@ func writeJSON(path string, v any) error {
 
 // readJSON decodes the file at path into v.
 func readJSON(path string, v any) error {
-	b, err := os.ReadFile(path)
+	b, err := readFile(path)
 	if err != nil {
 		return err
 	}

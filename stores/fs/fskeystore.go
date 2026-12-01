@@ -165,7 +165,7 @@ func (s *FSKeyStore) GetKeyByKid(ctx context.Context, req *keys.GetKeyByKidReque
 		if e.IsDir() || !strings.HasSuffix(e.Name(), ".json") {
 			continue
 		}
-		data, err := os.ReadFile(filepath.Join(dir, e.Name()))
+		data, err := readFile(filepath.Join(dir, e.Name()))
 		if err != nil {
 			continue
 		}
@@ -203,7 +203,7 @@ func (s *FSKeyStore) ListKeyIDs(ctx context.Context, req *keys.ListKeyIDsRequest
 		if e.IsDir() || !strings.HasSuffix(e.Name(), ".json") {
 			continue
 		}
-		data, err := os.ReadFile(filepath.Join(dir, e.Name()))
+		data, err := readFile(filepath.Join(dir, e.Name()))
 		if err != nil {
 			continue
 		}
