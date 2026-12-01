@@ -3,6 +3,7 @@
 package fs
 
 import (
+	"errors"
 	"io"
 	"os"
 	"syscall"
@@ -10,26 +11,46 @@ import (
 
 // readFile reads a record file the way os.ReadFile does, but opens it with
 // FILE_SHARE_DELETE. Go's own open leaves that flag out, so on Windows a
-// delete or a replace from another handle fails with a sharing violation
-// while any list holds the file open (issues 570 and 579). With the flag,
-// removes and renames behave as they do on Unix.
+// delete from another handle failed with a sharing violation while any list
+// held the file open (issues 570 and 579).
+//
+// A file deleted while another handle holds it open stays in the directory
+// as "delete pending" until that handle closes, unless the volume uses POSIX
+// delete semantics. Opening it then fails with ERROR_ACCESS_DENIED. readFile
+// reports that case as not-exist, so callers skip the file as they skip one
+// that vanished between the directory read and the open.
 func readFile(name string) ([]byte, error) {
-	f, err := openShared(name)
+	f, err := openShared(name, syscall.GENERIC_READ)
 	if err != nil {
+		if errors.Is(err, syscall.ERROR_ACCESS_DENIED) && deletePending(name) {
+			return nil, &os.PathError{Op: "open", Path: name, Err: syscall.ERROR_FILE_NOT_FOUND}
+		}
 		return nil, err
 	}
 	defer f.Close()
 	return io.ReadAll(f)
 }
 
-// openShared opens name for reading and lets other handles read, write,
-// delete or rename it meanwhile.
-func openShared(name string) (*os.File, error) {
+// deletePending reports whether name can't be opened even with no access
+// rights. That open skips the file's ACL, so a file that refuses it is
+// pending deletion rather than unreadable by this user.
+func deletePending(name string) bool {
+	f, err := openShared(name, 0)
+	if err != nil {
+		return errors.Is(err, syscall.ERROR_ACCESS_DENIED)
+	}
+	f.Close()
+	return false
+}
+
+// openShared opens name with the given access and lets other handles read,
+// write or delete it meanwhile.
+func openShared(name string, access uint32) (*os.File, error) {
 	p, err := syscall.UTF16PtrFromString(name)
 	if err != nil {
 		return nil, &os.PathError{Op: "open", Path: name, Err: err}
 	}
-	h, err := syscall.CreateFile(p, syscall.GENERIC_READ,
+	h, err := syscall.CreateFile(p, access,
 		syscall.FILE_SHARE_READ|syscall.FILE_SHARE_WRITE|syscall.FILE_SHARE_DELETE,
 		nil, syscall.OPEN_EXISTING, syscall.FILE_ATTRIBUTE_NORMAL, 0)
 	if err != nil {
