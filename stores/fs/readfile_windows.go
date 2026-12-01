@@ -22,7 +22,7 @@ import (
 func readFile(name string) ([]byte, error) {
 	f, err := openShared(name, syscall.GENERIC_READ)
 	if err != nil {
-		if errors.Is(err, syscall.ERROR_ACCESS_DENIED) && deletePending(name) {
+		if errors.Is(err, syscall.ERROR_ACCESS_DENIED) && gone(name) {
 			return nil, &os.PathError{Op: "open", Path: name, Err: syscall.ERROR_FILE_NOT_FOUND}
 		}
 		return nil, err
@@ -31,13 +31,14 @@ func readFile(name string) ([]byte, error) {
 	return io.ReadAll(f)
 }
 
-// deletePending reports whether name can't be opened even with no access
-// rights. That open skips the file's ACL, so a file that refuses it is
-// pending deletion rather than unreadable by this user.
-func deletePending(name string) bool {
+// gone reports whether name is pending deletion or already deleted. An
+// open with no access rights skips the file's ACL, so a file that refuses
+// it is pending deletion rather than unreadable by this user. The last
+// handle on it may close between the two opens, and then it is not found.
+func gone(name string) bool {
 	f, err := openShared(name, 0)
 	if err != nil {
-		return errors.Is(err, syscall.ERROR_ACCESS_DENIED)
+		return errors.Is(err, syscall.ERROR_ACCESS_DENIED) || os.IsNotExist(err)
 	}
 	f.Close()
 	return false
