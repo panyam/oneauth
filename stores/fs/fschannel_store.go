@@ -41,7 +41,7 @@ func (s *FSChannelStore) GetChannel(ctx context.Context, req *accounts.GetChanne
 	if err != nil {
 		return nil, err
 	}
-	data, err := os.ReadFile(path)
+	data, err := readFile(path)
 
 	if err != nil {
 		if os.IsNotExist(err) && req.CreateIfMissing {
@@ -87,7 +87,7 @@ func (s *FSChannelStore) SaveChannel(ctx context.Context, req *accounts.SaveChan
 	if err != nil {
 		return nil, err
 	}
-	if data, err := os.ReadFile(path); err == nil {
+	if data, err := readFile(path); err == nil {
 		var existing accounts.Channel
 		if json.Unmarshal(data, &existing) == nil && (existing.Provider != channel.Provider || existing.IdentityKey != channel.IdentityKey) {
 			return nil, ErrKeyCollision
@@ -133,7 +133,7 @@ func (s *FSChannelStore) GetChannelsByIdentity(ctx context.Context, req *account
 		if entry.IsDir() {
 			continue
 		}
-		data, err := os.ReadFile(filepath.Join(channelsDir, entry.Name()))
+		data, err := readFile(filepath.Join(channelsDir, entry.Name()))
 		if err != nil {
 			continue
 		}
@@ -172,7 +172,7 @@ func (s *FSChannelStore) ListChannels(ctx context.Context, req *accounts.ListCha
 		if entry.IsDir() || filepath.Ext(entry.Name()) != ".json" {
 			continue
 		}
-		data, err := os.ReadFile(filepath.Join(channelsDir, entry.Name()))
+		data, err := readFile(filepath.Join(channelsDir, entry.Name()))
 		if err != nil {
 			continue
 		}

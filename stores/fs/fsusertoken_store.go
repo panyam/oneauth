@@ -59,7 +59,7 @@ func (s *FSUserTokenStore) read(provider, subject string) (*fsUserToken, string,
 	if err != nil {
 		return nil, "", err
 	}
-	data, err := os.ReadFile(path)
+	data, err := readFile(path)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, path, outbound.ErrUserTokenNotFound
 	}

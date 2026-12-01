@@ -80,7 +80,7 @@ func (s *FSTokenStore) GetToken(ctx context.Context, req *localauth.GetVerificat
 	if err != nil {
 		return nil, err
 	}
-	data, err := os.ReadFile(path)
+	data, err := readFile(path)
 	if err != nil {
 		if os.IsNotExist(err) {
 			return nil, fmt.Errorf("token not found")
@@ -140,7 +140,7 @@ func (s *FSTokenStore) DeleteSubjectTokens(ctx context.Context, req *localauth.D
 			continue
 		}
 
-		data, err := os.ReadFile(filepath.Join(tokensDir, entry.Name()))
+		data, err := readFile(filepath.Join(tokensDir, entry.Name()))
 		if err != nil {
 			continue
 		}

@@ -201,7 +201,7 @@ func (s *FSAPIKeyStore) ListSubjectAPIKeys(ctx context.Context, req *core.ListSu
 		}
 
 		path := filepath.Join(keysDir, entry.Name())
-		data, err := os.ReadFile(path)
+		data, err := readFile(path)
 		if err != nil {
 			continue
 		}
@@ -309,7 +309,7 @@ func (s *FSAPIKeyStore) readAllKeys() ([]storedAPIKey, error) {
 			continue
 		}
 		path := filepath.Join(dir, entry.Name())
-		data, err := os.ReadFile(path)
+		data, err := readFile(path)
 		if err != nil {
 			if os.IsNotExist(err) {
 				continue

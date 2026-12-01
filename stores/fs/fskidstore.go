@@ -163,7 +163,7 @@ func (s *FSKidStore) ListKids(ctx context.Context, req *keys.ListKidsRequest) (*
 		if e.IsDir() || !strings.HasSuffix(e.Name(), ".json") {
 			continue
 		}
-		data, err := os.ReadFile(filepath.Join(s.getKidDir(), e.Name()))
+		data, err := readFile(filepath.Join(s.getKidDir(), e.Name()))
 		if err != nil {
 			continue
 		}
@@ -197,7 +197,7 @@ func (s *FSKidStore) CleanExpired(ctx context.Context, req *keys.CleanExpiredReq
 			continue
 		}
 		path := filepath.Join(dir, e.Name())
-		data, err := os.ReadFile(path)
+		data, err := readFile(path)
 		if err != nil {
 			continue
 		}

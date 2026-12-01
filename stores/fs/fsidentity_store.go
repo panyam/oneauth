@@ -31,7 +31,7 @@ func (s *FSIdentityStore) GetIdentity(ctx context.Context, req *accounts.GetIden
 		return nil, fmt.Errorf("GetIdentity: req is required")
 	}
 	path := s.getIdentityPath(req.IdentityType, req.IdentityValue)
-	data, err := os.ReadFile(path)
+	data, err := readFile(path)
 
 	if err != nil {
 		if os.IsNotExist(err) && req.CreateIfMissing {
@@ -74,7 +74,7 @@ func (s *FSIdentityStore) SaveIdentity(ctx context.Context, req *accounts.SaveId
 	}
 	identity := req.Identity
 	path := s.getIdentityPath(identity.Type, identity.Value)
-	if data, err := os.ReadFile(path); err == nil {
+	if data, err := readFile(path); err == nil {
 		var existing accounts.Identity
 		if json.Unmarshal(data, &existing) == nil && (existing.Type != identity.Type || existing.Value != identity.Value) {
 			return nil, ErrKeyCollision
@@ -147,7 +147,7 @@ func (s *FSIdentityStore) GetUserIdentities(ctx context.Context, req *accounts.G
 		if entry.IsDir() {
 			continue
 		}
-		data, err := os.ReadFile(filepath.Join(identitiesDir, entry.Name()))
+		data, err := readFile(filepath.Join(identitiesDir, entry.Name()))
 		if err != nil {
 			continue
 		}

@@ -128,7 +128,7 @@ func (s *FSRefreshTokenStore) GetRefreshToken(ctx context.Context, req *core.Get
 
 func (s *FSRefreshTokenStore) getTokenUnsafe(token string) (*core.RefreshToken, error) {
 	path := s.getTokenPath(token)
-	data, err := os.ReadFile(path)
+	data, err := readFile(path)
 	if err != nil {
 		if os.IsNotExist(err) {
 			return nil, core.ErrTokenNotFound
@@ -353,7 +353,7 @@ func (s *FSRefreshTokenStore) CleanupExpiredTokens(ctx context.Context, req *cor
 		}
 
 		path := filepath.Join(tokensDir, entry.Name())
-		data, err := os.ReadFile(path)
+		data, err := readFile(path)
 		if err != nil {
 			continue
 		}
@@ -387,7 +387,7 @@ func (s *FSRefreshTokenStore) forEachToken(fn func(token *core.RefreshToken, pat
 		}
 
 		path := filepath.Join(tokensDir, entry.Name())
-		data, err := os.ReadFile(path)
+		data, err := readFile(path)
 		if err != nil {
 			continue
 		}
