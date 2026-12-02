@@ -17,6 +17,14 @@ import (
 // PlanName is the harness plan this exercise runs.
 const PlanName = "fapi2-security-profile-final-test-plan"
 
+// MessageSigningPlanName is the FAPI 2.0 Message Signing plan (mission
+// 592). Its modules share the Security Profile's names, so ModuleBrowsers
+// and PlanConfig serve both plans.
+const MessageSigningPlanName = "fapi2-message-signing-final-test-plan"
+
+// ModulePrefix starts every module name in both plans.
+const ModulePrefix = "fapi2-security-profile-final-"
+
 // RegisteredClient is a client registered with oneauth through DCR.
 type RegisteredClient struct {
 	ID  string
@@ -50,6 +58,19 @@ func PlanVariant() map[string]string {
 		"authorization_request_type": "simple",
 		"grant_management":           "disabled",
 	}
+}
+
+// MessageSigningVariant is PlanVariant with both halves of Message
+// Signing on: signed request objects (fapi_request_method) and JARM
+// responses (fapi_response_mode). The harness signs each request object
+// with the client's private JWK from PlanConfig.
+//
+// See: https://openid.net/specs/fapi-message-signing-2_0.html
+func MessageSigningVariant() map[string]string {
+	v := PlanVariant()
+	v["fapi_request_method"] = "signed_non_repudiation"
+	v["fapi_response_mode"] = "jarm"
+	return v
 }
 
 // RedirectURI is where the harness receives authorization responses for a

@@ -378,6 +378,594 @@
       }
     },
     {
+      "name": "oidf-fapi2-ms",
+      "kind": "gating",
+      "covers": "OIDF fapi2-message-signing-final-test-plan, signed request objects and JARM, every module judged against known-gaps.yaml",
+      "source": "tests/oidf-conformance/fapi2",
+      "tracking": "mission 592",
+      "result": "PASS",
+      "detail": "66 modules: map[FAILED:51 PASSED:13 REVIEW:1 WARNING:1], 0 against known-gaps.yaml",
+      "ran_at": "2026-12-02 23:02 UTC",
+      "commit": "04c52d4-dirty",
+      "plan": {
+        "plan": "fapi2-message-signing-final-test-plan",
+        "variant": {
+          "authorization_request_type": "simple",
+          "client_auth_type": "private_key_jwt",
+          "fapi_profile": "plain_fapi",
+          "fapi_request_method": "signed_non_repudiation",
+          "fapi_response_mode": "jarm",
+          "grant_management": "disabled",
+          "openid": "openid_connect",
+          "sender_constrain": "dpop"
+        },
+        "plan_id": "W89UeVgKJa3V4",
+        "counts": {
+          "FAILED": 51,
+          "PASSED": 13,
+          "REVIEW": 1,
+          "WARNING": 1
+        },
+        "against": 0,
+        "modules": [
+          {
+            "module": "fapi2-security-profile-final-access-token-type-header-case-sensitivity",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-attempt-reuse-authorization-code-after-one-second",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-check-dpop-proof-nbf-exp",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-discovery-end-point-verification",
+            "status": "FINISHED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "FAPI2CheckDiscEndpointRequestObjectSigningAlgValuesSupported: request_object_signing_alg_values_supported: not found"
+          },
+          {
+            "module": "fapi2-security-profile-final-dpop-negative-tests",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-authorization-code-is-bound-to-client",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-authorization-request-with-64-char-nonce-success",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-authorization-request-with-long-nonce",
+            "status": "FINISHED",
+            "result": "PASSED",
+            "verdict": "ok"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-authorization-request-with-long-state",
+            "status": "FINISHED",
+            "result": "PASSED",
+            "verdict": "ok"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-authorization-request-without-nonce-success",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-authorization-request-without-state-success",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-client-assertion-in-token-endpoint",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-client-assertion-with-exp-is-5-minutes-in-past-fails",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-client-assertion-with-no-sub-fails",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-client-assertion-with-wrong-aud-fails",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-client-id-in-token-endpoint",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-different-nonce-inside-and-outside-request-object",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-different-state-inside-and-outside-request-object",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-dpop-auth-code-binding-success",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-dpopproof-at-par-endpoint-binding-success",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-dpopproof-with-iat-10seconds-after-succeeds",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-dpopproof-with-iat-10seconds-before-succeeds",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-expired-request-object-fails",
+            "status": "FINISHED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "EnsurePARInvalidRequestObjectError: 'error' field has unexpected value"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-holder-of-key-required",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-invalid-client-assertions-fail",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-matching-key-in-authorization-request",
+            "status": "FINISHED",
+            "result": "PASSED",
+            "verdict": "ok"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-mismatched-dpop-jkt-fails",
+            "status": "FINISHED",
+            "result": "PASSED",
+            "verdict": "ok"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-other-scope-order-succeeds",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-pkce-code-verifier-required",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-redirect-uri-in-authorization-request",
+            "status": "FINISHED",
+            "result": "PASSED",
+            "verdict": "ok"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-request-object-signature-algorithm-is-not-none",
+            "status": "FINISHED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "EnsurePARInvalidRequestObjectError: 'error' field has unexpected value"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-request-object-with-bad-aud-fails",
+            "status": "FINISHED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "EnsurePARInvalidRequestObjectError: 'error' field has unexpected value"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-request-object-with-exp-over-60-fails",
+            "status": "FINISHED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "EnsurePARInvalidRequestObjectError: 'error' field has unexpected value"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-request-object-with-invalid-signature-fails",
+            "status": "FINISHED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "EnsurePARInvalidRequestObjectError: 'error' field has unexpected value"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-request-object-with-multiple-aud-succeeds",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-request-object-with-nbf-8-seconds-in-the-future-is-accepted",
+            "status": "FINISHED",
+            "result": "WARNING",
+            "verdict": "ok",
+            "expected": "expected-warning",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-request-object-with-nbf-over-60-fails",
+            "status": "FINISHED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "EnsurePARInvalidRequestObjectError: 'error' field has unexpected value"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-request-object-without-exp-fails",
+            "status": "FINISHED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "EnsurePARInvalidRequestObjectError: 'error' field has unexpected value"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-request-object-without-nbf-fails",
+            "status": "FINISHED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "EnsurePARInvalidRequestObjectError: 'error' field has unexpected value"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-request-object-without-redirect-uri-fails",
+            "status": "FINISHED",
+            "result": "PASSED",
+            "verdict": "ok"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-response-type-code-idtoken-fails",
+            "status": "FINISHED",
+            "result": "PASSED",
+            "verdict": "ok"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-response-type-token-fails",
+            "status": "FINISHED",
+            "result": "PASSED",
+            "verdict": "ok"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-signed-client-assertion-with-RS256-fails",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-signed-request-object-with-RS256-fails",
+            "status": "FINISHED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "EnsurePARInvalidRequestObjectError: 'error' field has unexpected value"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-token-endpoint-fails-with-expired-auth-code",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-token-endpoint-fails-with-mismatched-dpop-jkt",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-token-endpoint-fails-with-mismatched-dpop-proof-jkt",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-unsigned-authorization-request-without-using-par-fails",
+            "status": "FINISHED",
+            "result": "REVIEW",
+            "verdict": "ok",
+            "expected": "expected-review",
+            "issue": 98
+          },
+          {
+            "module": "fapi2-security-profile-final-ensure-unsigned-request-at-par-endpoint-fails",
+            "status": "FINISHED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "EnsureErrorFromAuthorizationEndpointResponse: Authorization server was expected to return an error but did not"
+          },
+          {
+            "module": "fapi2-security-profile-final-happy-flow",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-incorrect-pkce-code-verifier-rejected",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-par-attempt-invalid-http-method",
+            "status": "FINISHED",
+            "result": "PASSED",
+            "verdict": "ok"
+          },
+          {
+            "module": "fapi2-security-profile-final-par-attempt-reuse-request_uri",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-par-attempt-to-use-expired-request_uri",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-par-attempt-to-use-request_uri-for-different-client",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-par-authorization-request-containing-request_uri",
+            "status": "FINISHED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "EnsurePARInvalidRequestObjectError: 'error' field has unexpected value"
+          },
+          {
+            "module": "fapi2-security-profile-final-par-authorization-request-containing-request_uri-form-param",
+            "status": "FINISHED",
+            "result": "PASSED",
+            "verdict": "ok"
+          },
+          {
+            "module": "fapi2-security-profile-final-par-ensure-pkce-required",
+            "status": "FINISHED",
+            "result": "PASSED",
+            "verdict": "ok"
+          },
+          {
+            "module": "fapi2-security-profile-final-par-ensure-reused-request-uri-prior-to-auth-completion-succeeds",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-par-plain-pkce-rejected",
+            "status": "FINISHED",
+            "result": "PASSED",
+            "verdict": "ok"
+          },
+          {
+            "module": "fapi2-security-profile-final-par-without-duplicate-parameters",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-plain-fapi-tolerate-unregistered-redirect-uri",
+            "status": "FINISHED",
+            "result": "PASSED",
+            "verdict": "ok"
+          },
+          {
+            "module": "fapi2-security-profile-final-refresh-token",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-state-only-outside-request-object-not-used",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-test-claims-parameter-identity-claims",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          },
+          {
+            "module": "fapi2-security-profile-final-user-rejects-authentication",
+            "status": "INTERRUPTED",
+            "result": "FAILED",
+            "verdict": "ok",
+            "expected": "expected-fail",
+            "issue": 338,
+            "note": "CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code"
+          }
+        ]
+      }
+    },
+    {
       "name": "oidf-basic-op",
       "kind": "gating",
       "covers": "OIDF oidcc-basic-certification-test-plan, every module judged against known-gaps.yaml",
@@ -3829,7 +4417,8 @@
       "suite": "oidf",
       "check": "fapi2-security-profile-final-ensure-unsigned-authorization-request-without-using-par-fails",
       "plans": [
-        "fapi2-security-profile-final-test-plan"
+        "fapi2-security-profile-final-test-plan",
+        "fapi2-message-signing-final-test-plan"
       ],
       "status": "expected-review",
       "class": "accepted",
@@ -3890,6 +4479,578 @@
       "class": "accepted",
       "issue": 339,
       "reason": "Discovery advertises claims_parameter_supported and the ID token\ncarries every requested claim the user has, but also oneauth's typ: ID\nmarker claim, which the harness doesn't know. Issue 339 kept the\nmarker, as for the happy-flow module."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-discovery-end-point-verification",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "Discovery doesn't advertise request_object_signing_alg_values_supported\nuntil issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-happy-flow",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-user-rejects-authentication",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-request-object-with-multiple-aud-succeeds",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-authorization-request-without-state-success",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-authorization-request-without-nonce-success",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-authorization-request-with-64-char-nonce-success",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-other-scope-order-succeeds",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-test-claims-parameter-identity-claims",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-access-token-type-header-case-sensitivity",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-request-object-with-nbf-8-seconds-in-the-future-is-accepted",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-warning",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-check-dpop-proof-nbf-exp",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-dpopproof-with-iat-10seconds-before-succeeds",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-dpopproof-with-iat-10seconds-after-succeeds",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-token-endpoint-fails-with-mismatched-dpop-proof-jkt",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-token-endpoint-fails-with-mismatched-dpop-jkt",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-dpopproof-at-par-endpoint-binding-success",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-dpop-auth-code-binding-success",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-different-nonce-inside-and-outside-request-object",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-different-state-inside-and-outside-request-object",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-request-object-without-exp-fails",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "The module sends a bad request object and expects PAR to answer\ninvalid_request_object. oneauth refuses every request object with\nanother error until issue 338 validates them."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-request-object-without-nbf-fails",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "The module sends a bad request object and expects PAR to answer\ninvalid_request_object. oneauth refuses every request object with\nanother error until issue 338 validates them."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-state-only-outside-request-object-not-used",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-expired-request-object-fails",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "The module sends a bad request object and expects PAR to answer\ninvalid_request_object. oneauth refuses every request object with\nanother error until issue 338 validates them."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-request-object-with-bad-aud-fails",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "The module sends a bad request object and expects PAR to answer\ninvalid_request_object. oneauth refuses every request object with\nanother error until issue 338 validates them."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-request-object-with-exp-over-60-fails",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "The module sends a bad request object and expects PAR to answer\ninvalid_request_object. oneauth refuses every request object with\nanother error until issue 338 validates them."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-request-object-with-nbf-over-60-fails",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "The module sends a bad request object and expects PAR to answer\ninvalid_request_object. oneauth refuses every request object with\nanother error until issue 338 validates them."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-signed-request-object-with-RS256-fails",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "The module sends a bad request object and expects PAR to answer\ninvalid_request_object. oneauth refuses every request object with\nanother error until issue 338 validates them."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-request-object-signature-algorithm-is-not-none",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "The module sends a bad request object and expects PAR to answer\ninvalid_request_object. oneauth refuses every request object with\nanother error until issue 338 validates them."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-request-object-with-invalid-signature-fails",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "The module sends a bad request object and expects PAR to answer\ninvalid_request_object. oneauth refuses every request object with\nanother error until issue 338 validates them."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-unsigned-request-at-par-endpoint-fails",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "The Message Signing plan expects PAR to refuse a request that isn't a\nsigned request object. oneauth accepts plain PAR parameters until\nissue 338 adds a way to require signed requests."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-client-id-in-token-endpoint",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-holder-of-key-required",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-authorization-code-is-bound-to-client",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-attempt-reuse-authorization-code-after-one-second",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-token-endpoint-fails-with-expired-auth-code",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-signed-client-assertion-with-RS256-fails",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-client-assertion-in-token-endpoint",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-client-assertion-with-exp-is-5-minutes-in-past-fails",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-client-assertion-with-wrong-aud-fails",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-client-assertion-with-no-sub-fails",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-invalid-client-assertions-fail",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-dpop-negative-tests",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-refresh-token",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-par-ensure-reused-request-uri-prior-to-auth-completion-succeeds",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-par-attempt-reuse-request_uri",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-par-attempt-to-use-expired-request_uri",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-par-attempt-to-use-request_uri-for-different-client",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-ensure-pkce-code-verifier-required",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-incorrect-pkce-code-verifier-rejected",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-par-authorization-request-containing-request_uri",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "The module sends a bad request object and expects PAR to answer\ninvalid_request_object. oneauth refuses every request object with\nanother error until issue 338 validates them."
+    },
+    {
+      "suite": "oidf",
+      "check": "fapi2-security-profile-final-par-without-duplicate-parameters",
+      "plans": [
+        "fapi2-message-signing-final-test-plan"
+      ],
+      "status": "expected-fail",
+      "class": "open",
+      "issue": 338,
+      "reason": "PAR answers the harness's signed request object with an error instead\nof 201, since oneauth refuses the request parameter\n(request_not_supported) until issue 338 adds JAR."
     },
     {
       "suite": "oidf",

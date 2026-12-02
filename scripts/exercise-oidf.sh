@@ -4,6 +4,8 @@
 #
 #   fapi2  fapi2-security-profile-final-test-plan, mission 98, on :8889
 #          with tests/oidf-conformance/oneauth-fapi2.yaml
+#   fapi2ms  fapi2-message-signing-final-test-plan, mission 592, on :8897
+#            with the same config
 #   oidcc    oidcc-basic-certification-test-plan, mission 477, on :8890
 #            with tests/oidf-conformance/oneauth-oidcc.yaml
 #   oidccfp  oidcc-formpost-basic-certification-test-plan, issue 500, on
@@ -42,6 +44,7 @@ case "$plan" in
   # and the scorecard too, as `make testoidf` always has); the oidcc run
   # covers only its own plan, since the rest already ran.
   fapi2) port=8889 config=tests/oidf-conformance/oneauth-fapi2.yaml gotest=. ;;
+  fapi2ms) port=8897 config=tests/oidf-conformance/oneauth-fapi2.yaml gotest='^TestOIDF_FAPI2_MessageSigning$' ;;
   oidcc) port=8890 config=tests/oidf-conformance/oneauth-oidcc.yaml gotest='^TestOIDF_OIDCC_BasicOP$' ;;
   oidccfp) port=8893 config=tests/oidf-conformance/oneauth-oidcc.yaml gotest='^TestOIDF_OIDCC_FormPostBasicOP$' ;;
   oidcci) port=8894 config=tests/oidf-conformance/oneauth-oidcc.yaml gotest='^TestOIDF_OIDCC_ImplicitOP$' ;;
@@ -50,7 +53,7 @@ case "$plan" in
   oidcctp)
     port=8892 config=tests/oidf-conformance/oneauth-oidcc.yaml gotest='^TestOIDF_OIDCC_TestPlan$'
     if [[ -z "${AUTH:-}" ]]; then echo "oidcctp needs AUTH=<client auth method>" >&2; exit 2; fi ;;
-  *) echo "usage: $0 fapi2|oidcc|oidccfp|oidcci|oidccfpi|oidcdyn|oidcctp [--go-test] [args...]" >&2; exit 2 ;;
+  *) echo "usage: $0 fapi2|fapi2ms|oidcc|oidccfp|oidcci|oidccfpi|oidcdyn|oidcctp [--go-test] [args...]" >&2; exit 2 ;;
 esac
 shift
 

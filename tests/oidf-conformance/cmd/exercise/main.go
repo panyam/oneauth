@@ -4,6 +4,7 @@
 // module. -plan picks the plan:
 //
 //	fapi2    fapi2-security-profile-final-test-plan (mission 98)
+//	fapi2ms  fapi2-message-signing-final-test-plan (mission 592)
 //	oidcc    oidcc-basic-certification-test-plan (mission 477)
 //	oidccfp  oidcc-formpost-basic-certification-test-plan (issue 500)
 //	oidcci   oidcc-implicit-certification-test-plan (issue 526)
@@ -41,7 +42,7 @@ import (
 )
 
 func main() {
-	planFlag := flag.String("plan", "fapi2", "plan to run: fapi2, oidcc, oidccfp, oidcci, oidccfpi, oidcdyn or oidcctp")
+	planFlag := flag.String("plan", "fapi2", "plan to run: fapi2, fapi2ms, oidcc, oidccfp, oidcci, oidccfpi, oidcdyn or oidcctp")
 	authType := flag.String("auth", "", "oidcctp only: the client auth method to run oidcc-test-plan with")
 	responseType := flag.String("response-type", "", "oidcdyn only: an implicit response type to run the Dynamic plan with instead of code")
 	harnessURL := flag.String("harness", "https://localhost.emobix.co.uk:8443", "OIDF harness origin")
@@ -75,7 +76,7 @@ func main() {
 	var plan oidfplan.Plan
 	var prefix string
 	switch *planFlag {
-	case "fapi2":
+	case "fapi2", "fapi2ms":
 		s := fapi2.Setup{
 			Alias: *alias, HarnessURL: *harnessURL, IssuerURL: *issuerURL, Scope: "openid read",
 			User: oidfplan.User{Email: "fapi2-user@example.com", Password: "fapi2-exercise-password", Profile: oidfplan.StandardProfile()},
@@ -86,7 +87,10 @@ func main() {
 		for i, c := range s.Clients {
 			fmt.Printf("registered client %d: %s\n", i+1, c.ID)
 		}
-		plan, prefix = fapi2.Plan(s), "fapi2-security-profile-final-"
+		plan, prefix = fapi2.Plan(s), fapi2.ModulePrefix
+		if *planFlag == "fapi2ms" {
+			plan = fapi2.MessageSigningPlan(s)
+		}
 	case "oidcc", "oidccfp":
 		s := oidcc.Setup{
 			Alias: *alias, HarnessURL: *harnessURL, IssuerURL: *issuerURL, Scope: oidcc.Scope,
@@ -133,7 +137,7 @@ func main() {
 			}
 		}
 	default:
-		log.Fatalf("unknown -plan %q: want fapi2, oidcc, oidccfp, oidcci, oidccfpi, oidcdyn or oidcctp", *planFlag)
+		log.Fatalf("unknown -plan %q: want fapi2, fapi2ms, oidcc, oidccfp, oidcci, oidccfpi, oidcdyn or oidcctp", *planFlag)
 	}
 
 	expected, err := oidfplan.LoadExpectations(*manifest, plan.ManifestKey())

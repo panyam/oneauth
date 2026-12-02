@@ -1,12 +1,14 @@
 # cmd/oneauth-server for the FAPI 2.0 mission's exercise (issue 98):
 # deploy-examples/fapi-dpop.yaml's profile, served over TLS at the host name
 # the OIDF harness container uses, on 8889 so it can run beside the
-# discovery baseline on 8888. `make exercise-fapi2` starts it.
+# discovery baseline on 8888. `make exercise-fapi2` starts it. The Message
+# Signing plan (mission 592) runs the same config on 8897
+# (`make exercise-fapi2-message-signing`).
 
 server:
-  port: 8889
+  port: ${OIDCC_PORT:-8889}
   host: 0.0.0.0
-  public_url: https://host.docker.internal:8889
+  public_url: https://host.docker.internal:${OIDCC_PORT:-8889}
 
 tls:
   enabled: true
@@ -52,6 +54,10 @@ code_flow:
   # OpenID Connect, so the plan's openid_connect variant gets ID tokens.
   oidc: true
   par:
+    enabled: true
+  # Signed authorization responses, for the Message Signing plan's jarm
+  # variant. Only a client that asks with response_mode=jwt gets one.
+  jarm:
     enabled: true
 
 # The exercise user signs up with these standard OIDC profile claims
