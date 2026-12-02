@@ -28,8 +28,8 @@
       "tracking": "mission 98",
       "result": "PASS",
       "detail": "52 modules: map[PASSED:46 REVIEW:4 WARNING:2], 0 against known-gaps.yaml",
-      "ran_at": "2026-11-22 11:27 UTC",
-      "commit": "3050a91-dirty",
+      "ran_at": "2026-12-02 23:06 UTC",
+      "commit": "bd42444",
       "plan": {
         "plan": "fapi2-security-profile-final-test-plan",
         "variant": {
@@ -40,7 +40,7 @@
           "openid": "openid_connect",
           "sender_constrain": "dpop"
         },
-        "plan_id": "SGUDh2yYiVGag",
+        "plan_id": "inaDL7etzIaJB",
         "counts": {
           "PASSED": 46,
           "REVIEW": 4,
