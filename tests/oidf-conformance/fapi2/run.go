@@ -41,3 +41,10 @@ func clientKey(i int) (ClientKey, error) {
 func Plan(s Setup) oidfplan.Plan {
 	return oidfplan.Plan{Name: PlanName, Variant: PlanVariant(), Config: PlanConfig(s)}
 }
+
+// MessageSigningPlan is the FAPI 2.0 Message Signing plan for s: the same
+// clients, config and browser automation as Plan, under
+// MessageSigningPlanName and MessageSigningVariant.
+func MessageSigningPlan(s Setup) oidfplan.Plan {
+	return oidfplan.Plan{Name: MessageSigningPlanName, Variant: MessageSigningVariant(), Config: PlanConfig(s)}
+}

@@ -744,6 +744,7 @@ oidflogs:
 OIDCCTP_AUTH_TYPES := client_secret_post client_secret_jwt private_key_jwt
 testoidf: oidf-discovery-up
 	./scripts/exercise-oidf.sh fapi2 --go-test
+	./scripts/exercise-oidf.sh fapi2ms --go-test
 	./scripts/exercise-oidf.sh oidcc --go-test
 	./scripts/exercise-oidf.sh oidcdyn --go-test
 	RESPONSE_TYPE="id_token" ./scripts/exercise-oidf.sh oidcdyn --go-test
@@ -783,6 +784,12 @@ oidf-discovery-up:
 # modules.
 exercise-fapi2:
 	./scripts/exercise-oidf.sh fapi2 $(if $(MODULE),-module $(MODULE))
+
+# Mission 592's exercise: the OIDF fapi2-message-signing-final-test-plan
+# (signed request objects and JARM) on :8897, with exercise-fapi2's server
+# config and clients. MODULE=<substring> as above.
+exercise-fapi2-message-signing:
+	./scripts/exercise-oidf.sh fapi2ms $(if $(MODULE),-module $(MODULE))
 
 # Mission 477's exercise: runs the OIDF oidcc-basic-certification-test-plan
 # against oneauth-server on :8890 and prints one line per module, judged
@@ -1134,7 +1141,7 @@ audit: vulncheck secrets
 	build install \
 	unit postgres datastore keycloak zap lint secrets vulncheck \
 	up-all down-all ps-all logs-all updb downdb dblogs testpg upds downds dslogs testds testrealDS fmt fmtcheck server-css \
-	upkcl downkcl kcllogs testkcl upauthlete downauthlete authletelogs uprar downrar upoidf downoidf upoidf-as oidflogs exercise-fapi2 exercise-oidcc exercise-oidccfp exercise-oidcci exercise-oidccfpi exercise-oidcdyn exercise-oidcctp exercise-jarm testoidf testoidf-config oidf-discovery-up conformance conformance-check conformance-report gapcheck deploygae gaelogs integ docs \
+	upkcl downkcl kcllogs testkcl upauthlete downauthlete authletelogs uprar downrar upoidf downoidf upoidf-as oidflogs exercise-fapi2 exercise-fapi2-message-signing exercise-oidcc exercise-oidccfp exercise-oidcci exercise-oidccfpi exercise-oidcdyn exercise-oidcctp exercise-jarm testoidf testoidf-config oidf-discovery-up conformance conformance-check conformance-report gapcheck deploygae gaelogs integ docs \
 	setup-tools setup-hooks setup ball tallmods tidy tidy-all release dagbump-check verify-install wait-release testgh \
 	deps seccheck verify-submodule-deps \
 	cover cover-html cover-func cover-all
