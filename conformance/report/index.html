@@ -222,7 +222,14 @@
 <td>gating</td>
 <td>PASS</td>
 <td>52 modules: map[PASSED:46 REVIEW:4 WARNING:2], 0 against known-gaps.yaml</td>
-<td>2026-11-22 11:27 UTC, 3050a91-dirty</td>
+<td>2026-12-02 23:06 UTC, bd42444</td>
+</tr>
+<tr>
+<td>oidf-fapi2-ms</td>
+<td>gating</td>
+<td>PASS</td>
+<td>66 modules: map[FAILED:51 PASSED:13 REVIEW:1 WARNING:1], 0 against known-gaps.yaml</td>
+<td>2026-12-02 23:02 UTC, 04c52d4-dirty</td>
 </tr>
 <tr>
 <td>oidf-basic-op</td>
@@ -680,6 +687,417 @@
 <td>PASSED</td>
 <td></td>
 <td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="oidf-fapi2-ms">oidf-fapi2-ms <a class="anchor" href="#oidf-fapi2-ms">¶</a></h2>
+<p>OIDF fapi2-message-signing-final-test-plan, signed request objects and JARM, every module judged against known-gaps.yaml Source: <code>tests/oidf-conformance/fapi2</code>. Tracking: mission 592.</p>
+<p>Plan <code>fapi2-message-signing-final-test-plan</code>, 66 modules: FAILED 51, PASSED 13, REVIEW 1, WARNING 1; 0 against known-gaps.yaml.</p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Result</th>
+<th>Known gap</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fapi2-security-profile-final-access-token-type-header-case-sensitivity</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-attempt-reuse-authorization-code-after-one-second</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-check-dpop-proof-nbf-exp</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-discovery-end-point-verification</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>FAPI2CheckDiscEndpointRequestObjectSigningAlgValuesSupported: request_object_signing_alg_values_supported: not found</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-dpop-negative-tests</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-authorization-code-is-bound-to-client</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-authorization-request-with-64-char-nonce-success</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-authorization-request-with-long-nonce</code></td>
+<td>PASSED</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-authorization-request-with-long-state</code></td>
+<td>PASSED</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-authorization-request-without-nonce-success</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-authorization-request-without-state-success</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-client-assertion-in-token-endpoint</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-client-assertion-with-exp-is-5-minutes-in-past-fails</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-client-assertion-with-no-sub-fails</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-client-assertion-with-wrong-aud-fails</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-client-id-in-token-endpoint</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-different-nonce-inside-and-outside-request-object</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-different-state-inside-and-outside-request-object</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-dpop-auth-code-binding-success</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-dpopproof-at-par-endpoint-binding-success</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-dpopproof-with-iat-10seconds-after-succeeds</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-dpopproof-with-iat-10seconds-before-succeeds</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-expired-request-object-fails</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>EnsurePARInvalidRequestObjectError: &rsquo;error&rsquo; field has unexpected value</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-holder-of-key-required</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-invalid-client-assertions-fail</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-matching-key-in-authorization-request</code></td>
+<td>PASSED</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-mismatched-dpop-jkt-fails</code></td>
+<td>PASSED</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-other-scope-order-succeeds</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-pkce-code-verifier-required</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-redirect-uri-in-authorization-request</code></td>
+<td>PASSED</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-request-object-signature-algorithm-is-not-none</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>EnsurePARInvalidRequestObjectError: &rsquo;error&rsquo; field has unexpected value</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-request-object-with-bad-aud-fails</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>EnsurePARInvalidRequestObjectError: &rsquo;error&rsquo; field has unexpected value</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-request-object-with-exp-over-60-fails</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>EnsurePARInvalidRequestObjectError: &rsquo;error&rsquo; field has unexpected value</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-request-object-with-invalid-signature-fails</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>EnsurePARInvalidRequestObjectError: &rsquo;error&rsquo; field has unexpected value</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-request-object-with-multiple-aud-succeeds</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-request-object-with-nbf-8-seconds-in-the-future-is-accepted</code></td>
+<td>WARNING</td>
+<td>open, expected-warning, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-request-object-with-nbf-over-60-fails</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>EnsurePARInvalidRequestObjectError: &rsquo;error&rsquo; field has unexpected value</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-request-object-without-exp-fails</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>EnsurePARInvalidRequestObjectError: &rsquo;error&rsquo; field has unexpected value</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-request-object-without-nbf-fails</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>EnsurePARInvalidRequestObjectError: &rsquo;error&rsquo; field has unexpected value</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-request-object-without-redirect-uri-fails</code></td>
+<td>PASSED</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-response-type-code-idtoken-fails</code></td>
+<td>PASSED</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-response-type-token-fails</code></td>
+<td>PASSED</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-signed-client-assertion-with-RS256-fails</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-signed-request-object-with-RS256-fails</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>EnsurePARInvalidRequestObjectError: &rsquo;error&rsquo; field has unexpected value</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-token-endpoint-fails-with-expired-auth-code</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-token-endpoint-fails-with-mismatched-dpop-jkt</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-token-endpoint-fails-with-mismatched-dpop-proof-jkt</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-unsigned-authorization-request-without-using-par-fails</code></td>
+<td>REVIEW</td>
+<td>accepted, expected-review, issue 98</td>
+<td></td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-ensure-unsigned-request-at-par-endpoint-fails</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>EnsureErrorFromAuthorizationEndpointResponse: Authorization server was expected to return an error but did not</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-happy-flow</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-incorrect-pkce-code-verifier-rejected</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-par-attempt-invalid-http-method</code></td>
+<td>PASSED</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-par-attempt-reuse-request_uri</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-par-attempt-to-use-expired-request_uri</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-par-attempt-to-use-request_uri-for-different-client</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-par-authorization-request-containing-request_uri</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>EnsurePARInvalidRequestObjectError: &rsquo;error&rsquo; field has unexpected value</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-par-authorization-request-containing-request_uri-form-param</code></td>
+<td>PASSED</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-par-ensure-pkce-required</code></td>
+<td>PASSED</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-par-ensure-reused-request-uri-prior-to-auth-completion-succeeds</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-par-plain-pkce-rejected</code></td>
+<td>PASSED</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-par-without-duplicate-parameters</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-plain-fapi-tolerate-unregistered-redirect-uri</code></td>
+<td>PASSED</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-refresh-token</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-state-only-outside-request-object-not-used</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-test-claims-parameter-identity-claims</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
+</tr>
+<tr>
+<td><code>fapi2-security-profile-final-user-rejects-authentication</code></td>
+<td>FAILED</td>
+<td>open, expected-fail, issue 338</td>
+<td>CheckPAREndpointResponse201WithNoError: Invalid pushed authorization request endpoint response http status code</td>
 </tr>
 </tbody>
 </table>
@@ -3758,7 +4176,7 @@
 <h2 id="oauch">oauch <a class="anchor" href="#oauch">¶</a></h2>
 <p>OAuch (DistriNet) checks the reference server against RFC 6749, 6750, 6819, 7009, 7636, 9700 and OIDC, and against their threat models Source: <code>tests/oauch (playwright-go drives OAuch's dashboard; scripts/exercise-oauch.sh)</code>. Tracking: issue 567.</p>
 <h2 id="known-gaps">Known gaps <a class="anchor" href="#known-gaps">¶</a></h2>
-<p><code>tests/conformance/known-gaps.yaml</code> lists 23 expected outcomes. 5 are open gaps, and each names an open issue. 18 are accepted: oneauth keeps that outcome on purpose, and the reason says why. An accepted entry&rsquo;s issue is where the decision was made, so it may be closed. Anything that isn&rsquo;t a pass, and isn&rsquo;t listed here, fails its suite.</p>
+<p><code>tests/conformance/known-gaps.yaml</code> lists 75 expected outcomes. 57 are open gaps, and each names an open issue. 18 are accepted: oneauth keeps that outcome on purpose, and the reason says why. An accepted entry&rsquo;s issue is where the decision was made, so it may be closed. Anything that isn&rsquo;t a pass, and isn&rsquo;t listed here, fails its suite.</p>
 <table>
 <thead>
 <tr>
@@ -3771,6 +4189,422 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-discovery-end-point-verification</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>Discovery doesn&rsquo;t advertise request_object_signing_alg_values_supported until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-happy-flow</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-user-rejects-authentication</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-request-object-with-multiple-aud-succeeds</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-authorization-request-without-state-success</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-authorization-request-without-nonce-success</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-authorization-request-with-64-char-nonce-success</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-other-scope-order-succeeds</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-test-claims-parameter-identity-claims</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-access-token-type-header-case-sensitivity</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-request-object-with-nbf-8-seconds-in-the-future-is-accepted</code> (1 plan)</td>
+<td>expected-warning</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-check-dpop-proof-nbf-exp</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-dpopproof-with-iat-10seconds-before-succeeds</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-dpopproof-with-iat-10seconds-after-succeeds</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-token-endpoint-fails-with-mismatched-dpop-proof-jkt</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-token-endpoint-fails-with-mismatched-dpop-jkt</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-dpopproof-at-par-endpoint-binding-success</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-dpop-auth-code-binding-success</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-different-nonce-inside-and-outside-request-object</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-different-state-inside-and-outside-request-object</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-request-object-without-exp-fails</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>The module sends a bad request object and expects PAR to answer invalid_request_object. oneauth refuses every request object with another error until issue 338 validates them.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-request-object-without-nbf-fails</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>The module sends a bad request object and expects PAR to answer invalid_request_object. oneauth refuses every request object with another error until issue 338 validates them.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-state-only-outside-request-object-not-used</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-expired-request-object-fails</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>The module sends a bad request object and expects PAR to answer invalid_request_object. oneauth refuses every request object with another error until issue 338 validates them.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-request-object-with-bad-aud-fails</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>The module sends a bad request object and expects PAR to answer invalid_request_object. oneauth refuses every request object with another error until issue 338 validates them.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-request-object-with-exp-over-60-fails</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>The module sends a bad request object and expects PAR to answer invalid_request_object. oneauth refuses every request object with another error until issue 338 validates them.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-request-object-with-nbf-over-60-fails</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>The module sends a bad request object and expects PAR to answer invalid_request_object. oneauth refuses every request object with another error until issue 338 validates them.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-signed-request-object-with-RS256-fails</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>The module sends a bad request object and expects PAR to answer invalid_request_object. oneauth refuses every request object with another error until issue 338 validates them.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-request-object-signature-algorithm-is-not-none</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>The module sends a bad request object and expects PAR to answer invalid_request_object. oneauth refuses every request object with another error until issue 338 validates them.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-request-object-with-invalid-signature-fails</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>The module sends a bad request object and expects PAR to answer invalid_request_object. oneauth refuses every request object with another error until issue 338 validates them.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-unsigned-request-at-par-endpoint-fails</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>The Message Signing plan expects PAR to refuse a request that isn&rsquo;t a signed request object. oneauth accepts plain PAR parameters until issue 338 adds a way to require signed requests.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-client-id-in-token-endpoint</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-holder-of-key-required</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-authorization-code-is-bound-to-client</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-attempt-reuse-authorization-code-after-one-second</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-token-endpoint-fails-with-expired-auth-code</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-signed-client-assertion-with-RS256-fails</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-client-assertion-in-token-endpoint</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-client-assertion-with-exp-is-5-minutes-in-past-fails</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-client-assertion-with-wrong-aud-fails</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-client-assertion-with-no-sub-fails</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-invalid-client-assertions-fail</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-dpop-negative-tests</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-refresh-token</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-par-ensure-reused-request-uri-prior-to-auth-completion-succeeds</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-par-attempt-reuse-request_uri</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-par-attempt-to-use-expired-request_uri</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-par-attempt-to-use-request_uri-for-different-client</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-ensure-pkce-code-verifier-required</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-incorrect-pkce-code-verifier-rejected</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-par-authorization-request-containing-request_uri</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>The module sends a bad request object and expects PAR to answer invalid_request_object. oneauth refuses every request object with another error until issue 338 validates them.</td>
+</tr>
+<tr>
+<td>open</td>
+<td>oidf</td>
+<td><code>fapi2-security-profile-final-par-without-duplicate-parameters</code> (1 plan)</td>
+<td>expected-fail</td>
+<td>338</td>
+<td>PAR answers the harness&rsquo;s signed request object with an error instead of 201, since oneauth refuses the request parameter (request_not_supported) until issue 338 adds JAR.</td>
+</tr>
 <tr>
 <td>open</td>
 <td>oidf</td>
@@ -3814,7 +4648,7 @@
 <tr>
 <td>accepted</td>
 <td>oidf</td>
-<td><code>fapi2-security-profile-final-ensure-unsigned-authorization-request-without-using-par-fails</code> (1 plan)</td>
+<td><code>fapi2-security-profile-final-ensure-unsigned-authorization-request-without-using-par-fails</code> (2 plans)</td>
 <td>expected-review</td>
 <td>98</td>
 <td>FAPI 2.0 makes PAR mandatory, so /authorize refuses a direct request with oneauth&rsquo;s error page. The harness asks for a screenshot of it.</td>
