@@ -1064,16 +1064,17 @@ tidy-all: tidy
 # Release: dagbump tags the root and every published sub-module at V, as
 # .dagbump.yaml lists them. It pins the oneauth requires to V, commits
 # "release: V", tags a commit without the in-repo replaces, restores them,
-# pushes, creates the GitHub release, and waits for the proxy to serve
-# every module. NOTES=file sets the release notes.
+# and pushes. It then waits for the proxy to serve every module, one at a
+# time, and creates the GitHub release, which starts the tag vulncheck.
+# NOTES=file sets the release notes.
 #
 #   make release V=v0.3.7        # tag, push and publish
 #   make wait-release V=v0.3.7   # wait for the proxy to serve every module
 #   make verify-install V=v0.3.7 # go install the commands from the proxy
 #
-# v0.2.0 is the first dagbump that strips every replace from the tagged
-# commit, including ones its pin step adds (panyam/devloop#34).
-DAGBUMP ?= GOWORK=off GOFLAGS= go run github.com/panyam/devloop/cmd/dagbump@v0.2.0
+# v0.3.1 warms the proxy one module at a time and creates the GitHub
+# release after it (panyam/devloop#47).
+DAGBUMP ?= GOWORK=off GOFLAGS= go run github.com/panyam/devloop/cmd/dagbump@v0.3.1
 release:
 	@if [ -z "$(V)" ]; then echo "Usage: make release V=vX.Y.Z [NOTES=file]"; exit 1; fi
 	$(DAGBUMP) release --version $(V) $(if $(NOTES),--notes $(NOTES))

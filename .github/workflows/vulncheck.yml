@@ -1,6 +1,6 @@
 name: vulncheck
 
-# Scans every published module for known vulnerabilities, weekly and on each tag, and files a P1
+# Scans every published module for known vulnerabilities, weekly and on each release, and files a P1
 # issue when the scan fails, or comments on the open one (panyam/ci-actions#11). The issue's title
 # says what stopped the scan, advisories or a load failure (panyam/ci-actions#13), so a load
 # failure like issue 537's no longer reads as advisories. ci.yml scans on each PR; this catches an
@@ -8,8 +8,10 @@ name: vulncheck
 on:
   schedule:
     - cron: '30 6 * * 1'
-  push:
-    tags: ['v*']
+  # dagbump creates the GitHub release after the proxy serves every module at the tag
+  # (panyam/devloop#47). A tag push started this scan while the proxy was still fetching.
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -26,8 +28,8 @@ jobs:
       # the new root version fails to load under GOWORK=off.
       # -mod=mod lets go fetch those hashes, checked against the checksum database, so the scan
       # covers exactly the tree an importer gets. ci.yml's PR scan stays strict.
-      # The tag push starts this run before the proxy has fetched every module at the new tag,
-      # so on a tag RELEASE waits for all of them first (issue 580). Other runs leave it empty.
+      # dagbump still creates the release when its proxy wait times out, so on a release RELEASE
+      # waits for every module at the tag first (issue 580). Other runs leave it empty.
       - uses: panyam/ci-actions/vulncheck@v0.1.4
         with:
-          command: GOFLAGS=-mod=mod make vulncheck RELEASE=${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          command: GOFLAGS=-mod=mod make vulncheck RELEASE=${{ github.event.release.tag_name || '' }}
