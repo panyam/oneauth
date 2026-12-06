@@ -66,10 +66,10 @@ github.com/muesli/cancelreader v0.2.2 h1:3I4Kt4BQjOR54NavqnDogx/MIoWBFa0StPA8ELU
 github.com/muesli/cancelreader v0.2.2/go.mod h1:3XuTXfFS2VjM+HTLZY9Ak0l6eUKfijIfMUZ4EgX0QYo=
 github.com/muesli/termenv v0.16.0 h1:S5AlUN9dENB57rsbnkPyfdGuWIlkmzJjbFf0Tf5FWUc=
 github.com/muesli/termenv v0.16.0/go.mod h1:ZRfOIKPFDYQoDFF4Olj7/QJbW60Ol/kL1pU3VfY/Cnk=
-github.com/panyam/demokit v0.0.34 h1:WzYqp5/YBCvTnO0Sq1qNZWtTNzAvP/YHX6xL27XVPJ0=
-github.com/panyam/demokit v0.0.34/go.mod h1:5iGciC3aywXRxhZhQluajQkwUFvjkYVvU8F4Oi3q3nU=
-github.com/panyam/demokit/notebook v0.0.34 h1:CQemdd0GMp540GFlL8GmkUqwZcigDtKQCFcUhIXy/mI=
-github.com/panyam/demokit/notebook v0.0.34/go.mod h1:412YG4kCp9K/VqrfAg6cJqaBhcRQOi0Jc81Nc75nf0k=
+github.com/panyam/demokit v0.0.35 h1:iO1Rr5JuZBZll4tSu7LME4Kx9OewSk/lOTG7zY/J6zc=
+github.com/panyam/demokit v0.0.35/go.mod h1:NuNq8iFxV7HmqM1idz/jNvf/dOyk6LA9vc4XDW3Knr4=
+github.com/panyam/demokit/notebook v0.0.35 h1:kGb9JkiVwmWOyqAQ6gtL8jH4/KqR7bnI3roRBeozMww=
+github.com/panyam/demokit/notebook v0.0.35/go.mod h1:412YG4kCp9K/VqrfAg6cJqaBhcRQOi0Jc81Nc75nf0k=
 github.com/panyam/gocurrent v0.1.4 h1:0ec8QcmwWRcDw3XNsWpb5daCECuwFQZgO4LFly1+JD4=
 github.com/panyam/gocurrent v0.1.4/go.mod h1:456+JKFMjKaVYkAk6zeqPE+5NYjnvgg9CwMLDcaXKS4=
 github.com/rivo/uniseg v0.4.7 h1:WUdvkW8uEhrYfLC4ZzdpI2ztxP1I582+49Oc5Mq64VQ=
