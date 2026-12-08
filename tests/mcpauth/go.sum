@@ -34,10 +34,10 @@ github.com/panyam/gocurrent v0.1.4 h1:0ec8QcmwWRcDw3XNsWpb5daCECuwFQZgO4LFly1+JD
 github.com/panyam/gocurrent v0.1.4/go.mod h1:456+JKFMjKaVYkAk6zeqPE+5NYjnvgg9CwMLDcaXKS4=
 github.com/panyam/goutils v0.1.17 h1:zHyDnNJKnDNu8ph2GJkrmEwdGY7xTRSyGPJe2xD6fHA=
 github.com/panyam/goutils v0.1.17/go.mod h1:MyqYmsQontfyecNECIJzUIuI2Lpv7b/tkUvomL9XUWE=
-github.com/panyam/mcpkit v0.8.25 h1:OOUhHg9bMSPW7OVXw5D3OoGpJzGlwAnc+tnkn9fgR8k=
-github.com/panyam/mcpkit v0.8.25/go.mod h1:nj0SWhB63ibyqxd6z5BmD0a0Jw0Gqx+yxRVk/1RZNwg=
-github.com/panyam/mcpkit/ext/auth v0.8.25 h1:PGr3YUBmUAuZBNP5rUbQc0XrRuTgWUaZ2fhF9Hl8gsw=
-github.com/panyam/mcpkit/ext/auth v0.8.25/go.mod h1:kxkGKpXZzp0QtEUaICqyM+GJALW5krw3Nfhhuy2qiXM=
+github.com/panyam/mcpkit v0.8.26 h1:3aHhFcVUfcnS7qAgQTPjmn+6T8haIPziiON789LAWCk=
+github.com/panyam/mcpkit v0.8.26/go.mod h1:Y7xVQUJ7xR9R1MUmuts3s92VC8FJutjyyBJSsEic0fU=
+github.com/panyam/mcpkit/ext/auth v0.8.26 h1:a2bJ92dDJuHE+z4HCYt6T0mGsS/biY7/FdBBiVApRPs=
+github.com/panyam/mcpkit/ext/auth v0.8.26/go.mod h1:O+O3BPQZxj2mt7B4zyfoqA8xWfQDcoWSAsXRufg1JTQ=
 github.com/panyam/servicekit v0.2.9 h1:pnP7Nia2s71whENFMZbVrXf7V3gAv2Hx90UrkSwFiWY=
 github.com/panyam/servicekit v0.2.9/go.mod h1:obeJ78LZtCy9ivpqpc0oe33dACSFzfddf1FBfNLYqXA=
 github.com/pb33f/ordered-map/v2 v2.3.1 h1:5319HDO0aw4DA4gzi+zv4FXU9UlSs3xGZ40wcP1nBjY=

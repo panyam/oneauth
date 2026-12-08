@@ -29,8 +29,8 @@ github.com/panyam/gocurrent v0.1.4 h1:0ec8QcmwWRcDw3XNsWpb5daCECuwFQZgO4LFly1+JD
 github.com/panyam/gocurrent v0.1.4/go.mod h1:456+JKFMjKaVYkAk6zeqPE+5NYjnvgg9CwMLDcaXKS4=
 github.com/panyam/goutils v0.1.17 h1:zHyDnNJKnDNu8ph2GJkrmEwdGY7xTRSyGPJe2xD6fHA=
 github.com/panyam/goutils v0.1.17/go.mod h1:MyqYmsQontfyecNECIJzUIuI2Lpv7b/tkUvomL9XUWE=
-github.com/panyam/s3gen v0.1.9 h1:ULWbaKWZPhV/K3g0Q2cgJw/T/OynhBnXunoO3S2ZKMA=
-github.com/panyam/s3gen v0.1.9/go.mod h1:vDg/g+sHZonvaxCIw80k2wR1zR5bQbJ7mlQ7rjK2He8=
+github.com/panyam/s3gen v0.1.10 h1:pzcr/F4pcF8B2VvQcaB2Dtp5Di+xPs8h4wGygGvgECw=
+github.com/panyam/s3gen v0.1.10/go.mod h1:60pLrUPv4qWbbrJ0cmHP7xAdkN55IRHVnUKJ73oCYxw=
 github.com/panyam/servicekit v0.2.9 h1:pnP7Nia2s71whENFMZbVrXf7V3gAv2Hx90UrkSwFiWY=
 github.com/panyam/servicekit v0.2.9/go.mod h1:obeJ78LZtCy9ivpqpc0oe33dACSFzfddf1FBfNLYqXA=
 github.com/panyam/templar v0.1.5 h1:s/j/0XsUJBRes+5H3WC1ljuPaS7Tdf9VdiLvRqwWw2c=
