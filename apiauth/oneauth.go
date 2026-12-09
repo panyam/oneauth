@@ -487,13 +487,7 @@ func NewOneAuth(cfg OneAuthConfig) *OneAuth {
 		requestObjects.Issuer = cfg.Issuer
 		requestObjects.FAPI2 = cfg.FAPI2
 		requestObjects.RequireSignedRequestObject = cfg.JAR.RequireSignedRequestObject
-		requestObjects.SigningAlgs = cfg.JAR.SigningAlgs
-		if len(requestObjects.SigningAlgs) == 0 {
-			requestObjects.SigningAlgs = DefaultRequestObjectSigningAlgs
-			if cfg.FAPI2 {
-				requestObjects.SigningAlgs = fapi2AssertionAlgs
-			}
-		}
+		requestObjects.SigningAlgs = RequestObjectSigningAlgsFor(cfg.JAR, cfg.FAPI2)
 		for _, alg := range requestObjects.SigningAlgs {
 			if alg == "none" || strings.HasPrefix(alg, "HS") {
 				panic("apiauth: NewOneAuth: JAR.SigningAlgs: " + alg + " is not allowed; a request object must carry the client's own signature")
@@ -682,6 +676,23 @@ func (oa *OneAuth) AuthorizationSigningAlgs() []string {
 		return nil
 	}
 	return oa.AuthorizationResponseSigner.AuthorizationSigningAlgs()
+}
+
+// RequestObjectSigningAlgsFor is the algorithms request objects may be
+// signed with under jar: its SigningAlgs, or else PS256, ES256 and EdDSA
+// under FAPI 2.0 and DefaultRequestObjectSigningAlgs otherwise. Nil jar
+// gives nil. A server that builds its AS metadata from its own config,
+// as cmd/oneauth-server does, advertises this.
+func RequestObjectSigningAlgsFor(jar *JARConfig, fapi2 bool) []string {
+	switch {
+	case jar == nil:
+		return nil
+	case len(jar.SigningAlgs) > 0:
+		return jar.SigningAlgs
+	case fapi2:
+		return fapi2AssertionAlgs
+	}
+	return DefaultRequestObjectSigningAlgs
 }
 
 // RequestObjectSigningAlgs lists the algorithms request objects may be

@@ -57,6 +57,15 @@ func serverASMetadata(cfg *Config, baseURL string, codeFlow bool) *apiauth.ASSer
 			// JARM §4: the algorithms signed responses use, the AS key's.
 			meta.AuthorizationSigningAlgValuesSupported = jarmSigningAlgs(cfg)
 		}
+		if jar := jarConfig(cfg); jar != nil {
+			// RFC 9101 §10.5 and OIDC Discovery §3.
+			supported := true
+			meta.RequestParameterSupported = &supported
+			meta.RequestObjectSigningAlgValuesSupported = apiauth.RequestObjectSigningAlgsFor(jar, cfg.FAPI2)
+			if jar.RequireSignedRequestObject {
+				meta.RequireSignedRequestObject = &supported
+			}
+		}
 		if cfg.CodeFlow.PAR.Enabled {
 			meta.PushedAuthorizationRequestEndpoint = baseURL + "/par"
 			if cfg.CodeFlow.PAR.Required || cfg.FAPI2 {
@@ -240,6 +249,15 @@ func userinfoSigningAlgs(cfg *Config) []string {
 		return nil
 	}
 	return []string{cfg.JWT.SigningAlg}
+}
+
+// jarConfig is the request-object setting code_flow.jar asks for, or nil
+// when it is off or the code flow is.
+func jarConfig(cfg *Config) *apiauth.JARConfig {
+	if !cfg.CodeFlow.Enabled || !cfg.CodeFlow.JAR.Enabled {
+		return nil
+	}
+	return &apiauth.JARConfig{RequireSignedRequestObject: cfg.CodeFlow.JAR.RequireSignedRequestObject}
 }
 
 // jarmSigningAlgs is what JARM authorization responses are signed with:
