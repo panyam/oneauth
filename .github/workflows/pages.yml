@@ -1,3 +1,4 @@
+# local-ci: github-only. Pages deploys publish to GitHub Pages on release.
 name: Pages
 
 # Publishes on each published release and by hand. A prerelease skips it.

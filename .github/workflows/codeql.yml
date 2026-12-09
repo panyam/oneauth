@@ -1,3 +1,4 @@
+# local-ci: github-only. CodeQL code scanning uploads results to GitHub's security tab, on release.
 name: CodeQL
 
 # Code scanning runs on each published release and by hand. A prerelease skips it.

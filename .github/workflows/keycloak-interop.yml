@@ -1,3 +1,4 @@
+# local-ci: github-only. Keycloak interop runs on release and by hand.
 name: Keycloak Interop Tests
 
 # Runs `make testkcl`, the same target used locally, so CI and a laptop start

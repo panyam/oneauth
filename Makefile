@@ -1029,8 +1029,23 @@ setup-tools:
 	@echo ""
 	@echo "Done. Ensure $$(go env GOPATH)/bin is in your PATH."
 
-setup-hooks:
-	git config core.hooksPath .githooks
+# CI, the same on GitHub and here (panyam/ci-actions local-ci). Each job in
+# .github/workflows/ci.yml runs one ci-<group>; `make ci` runs them all.
+CI_GROUPS := lint test-core test-sub-modules gae security secrets zap
+ci:
+	bash scripts/ci.sh all
+$(addprefix ci-,$(CI_GROUPS)):
+	bash scripts/ci.sh $(@:ci-%=%)
+
+# Installs local-ci's pre-push hook, which runs make prepush, or make ci
+# when the repo's CI_MODE is local.
+hooks:
+	scripts/local-ci install-hook
+
+prepush:
+	go test ./...
+
+setup-hooks: hooks
 
 setup: setup-tools setup-hooks
 
@@ -1142,6 +1157,7 @@ audit: vulncheck secrets
 	unit postgres datastore keycloak zap lint secrets vulncheck \
 	up-all down-all ps-all logs-all updb downdb dblogs testpg upds downds dslogs testds testrealDS fmt fmtcheck server-css \
 	upkcl downkcl kcllogs testkcl upauthlete downauthlete authletelogs uprar downrar upoidf downoidf upoidf-as oidflogs exercise-fapi2 exercise-fapi2-message-signing exercise-oidcc exercise-oidccfp exercise-oidcci exercise-oidccfpi exercise-oidcdyn exercise-oidcctp exercise-jarm testoidf testoidf-config oidf-discovery-up conformance conformance-check conformance-report gapcheck deploygae gaelogs integ docs \
+	ci $(addprefix ci-,$(CI_GROUPS)) hooks prepush \
 	setup-tools setup-hooks setup ball tallmods tidy tidy-all release dagbump-check verify-install wait-release testgh \
 	deps seccheck verify-submodule-deps \
 	cover cover-html cover-func cover-all

@@ -1,3 +1,4 @@
+# local-ci: github-only. The weekly and release scan files issues through GitHub's API.
 name: vulncheck
 
 # Scans every published module for known vulnerabilities, weekly and on each release, and files a P1
