@@ -43,7 +43,11 @@ make testgh        # outbound against real GitHub (never in CI; see outbound/CLA
 make testall       # Everything + report
 make fmt / fmtcheck / vulncheck
 make release V=vX.Y.Z  # dagbump tags, pushes and publishes; then make verify-install
+make ci            # what CI runs; make ci-<group> runs one job's share
+make hooks         # local-ci pre-push hook (make prepush, or make ci when CI_MODE is local)
 ```
+
+CI lives in `scripts/ci.sh` (panyam/ci-actions local-ci, pinned in `scripts/local-ci`). Each `ci.yml` job sets up tools and runs one `make ci-<group>`. A new CI command goes in `scripts/ci.sh`, since `scripts/local-ci check-workflows` fails on any other `run:` step. Release-only workflows start with `# local-ci: github-only`.
 
 ## Architecture decisions
 
