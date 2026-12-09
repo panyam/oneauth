@@ -3,7 +3,7 @@
 > **Status:** OpenID Foundation Specifications (final)
 > **Published:** FAPI 1.0 (2021), FAPI 2.0 Security Profile (final, 2025)
 > **L-tier / T-tier:** L8 · T0 (profile of all)
-> **OneAuth coverage:** FAPI 2.0 Security Profile §5.3.2 / §5.3.4 met through `OneAuthConfig.FAPI2` (0.1.52; reference server 0.1.54), with three caveats: DPoP is the only sender constraint (mTLS is #335), EdDSA client keys can't be registered (#331), and the OIDF conformance suite has never been run (mission #98, #433). FAPI 2.0 Message Signing is half done: signed responses work ([JARM](JARM.md), mission #409) and signed requests don't (JAR, #338). FAPI 1.0 (ID tokens for `s_hash`, #339) is not supported
+> **OneAuth coverage:** FAPI 2.0 Security Profile §5.3.2 / §5.3.4 met through `OneAuthConfig.FAPI2` (0.1.52; reference server 0.1.54), with three caveats: DPoP is the only sender constraint (mTLS is #335), EdDSA client keys can't be registered (#331), and the OIDF conformance suite has never been run (mission #98, #433). FAPI 2.0 Message Signing works for signed requests ([JAR](RFC_9101.md), `OneAuthConfig.JAR`, issue 338) and signed responses ([JARM](JARM.md), mission #409), and the OIDF Message Signing plan passes (mission #592). FAPI 1.0 (ID tokens for `s_hash`, #339) is not supported
 > **See also:** [`RFC_9126.md`](RFC_9126.md) · [`RFC_9101.md`](RFC_9101.md) · [`RFC_9449.md`](RFC_9449.md) · [`RFC_8705.md`](RFC_8705.md) · [`LANDSCAPE.md`](LANDSCAPE.md)
 
 ## In one sentence

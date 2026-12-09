@@ -24,10 +24,11 @@
 | `dpop_jkt` on `GET / POST /authorize` (binds the code to the key) | `AuthorizationRequest.DPoPJKT` → `AuthorizationCodeGrant` | RFC 9449 §10 |
 | `client_id` as an https URL (Client ID Metadata Document) | `CIMDAppStore` via `OneAuthConfig.ClientIDMetadataDocuments` | draft-ietf-oauth-client-id-metadata-document-03 |
 | `POST /par` + `request_uri` at `/authorize` | `PARHandler` (via `MountAuthorize` when `PushedStore` is set) | RFC 9126 + RFC 9449 §10.1 |
-| `traceparent` / `tracestate` inbound + outbound (SEP-414 / #254) | `tracing/` + per-handler `TracerProvider` | [W3C Trace Context](https://www.w3.org/TR/trace-context/) |
+| `request` (signed request object) at `/par` and `/authorize` | `RequestObjectVerifier` via `OneAuthConfig.JAR` | RFC 9101 |
+| `traceparent` / `tracestate` (#254) | `tracing/` + per-handler `TracerProvider` | W3C Trace Context |
 | `POST /api/token` (`requested_token_type=...:id-jag` issuance / ID-JAG redemption for MCP EMA) | `TokenExchanger` + `IDJAGIssuer` (`apiauth/id_jag.go`) → `JwtBearerGranter` | draft-ietf-oauth-identity-assertion-authz-grant-04 + MCP EMA / SEP-990 |
 
-ID-JAG issuance is opt-in (`OneAuthConfig.IDJAGIssuer`); redemption rides the jwt-bearer grant with single-use `jti` + `client_id` binding. See [docs/oauth/RFC_8693.md](docs/oauth/RFC_8693.md) and [docs/oauth/RFC_7523.md](docs/oauth/RFC_7523.md).
+ID-JAG issuance is opt-in (`OneAuthConfig.IDJAGIssuer`); redemption rides the jwt-bearer grant ([RFC_8693.md](docs/oauth/RFC_8693.md)).
 
 RFC 9396 (Rich Authorization Requests) supported on token endpoint, introspection, and middleware. See `core/authorization_details.go`. Full Authlete-superset gap analysis: [docs/gaps/AUTHLETE_GAP_ANALYSIS.md](docs/gaps/AUTHLETE_GAP_ANALYSIS.md), tracked under #163.
 

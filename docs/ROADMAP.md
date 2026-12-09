@@ -238,6 +238,19 @@ Not done: encrypted responses, and PS256 with an RSA key (the JWKS lists the key
 
 ---
 
+## FAPI 2.0 Message Signing run (mission #592)
+
+A FAPI 2.0 client signs each authorization request (JAR, RFC 9101), pushes it through PAR, and gets a JARM response. `make exercise-fapi2-message-signing` runs the OIDF Message Signing plan, and `oidf-fapi2-ms` runs it in `make conformance`. See [RFC 9101](oauth/RFC_9101.md).
+
+| # | Delivery | Status |
+|---|---|---|
+| 594 | The exercise, its ratchet and the conformance suite (issue 593) | Merged |
+| — | `OneAuthConfig.JAR`: request objects at PAR and `/authorize`, `require_signed_request_object`, `request_object_signing_alg` (issue 338) | In review |
+
+Not done: `request_uri` fetched from a client URL, and the OIDC plans with JAR on (issue 599); encrypted request objects (issue 332).
+
+---
+
 ## Execution Order
 
 ```mermaid
