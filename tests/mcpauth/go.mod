@@ -7,8 +7,8 @@ toolchain go1.27.4
 require (
 	github.com/golang-jwt/jwt/v5 v5.3.1
 	github.com/modelcontextprotocol/go-sdk v1.8.0
-	github.com/panyam/mcpkit v0.8.27
-	github.com/panyam/mcpkit/ext/auth v0.8.27
+	github.com/panyam/mcpkit v0.8.28
+	github.com/panyam/mcpkit/ext/auth v0.8.28
 	github.com/panyam/oneauth v0.4.0
 	github.com/stretchr/testify v1.12.1
 	gopkg.in/yaml.v3 v3.0.1
