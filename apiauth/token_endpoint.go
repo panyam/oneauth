@@ -307,6 +307,7 @@ func (h *TokenEndpointHandler) handlePassword(w http.ResponseWriter, r *http.Req
 			Scopes:       resp.GrantedScopes,
 			Resources:    resources,
 			Confirmation: cnf,
+			Expiry:       h.OneAuth.RefreshExpiry,
 		})
 		if rtErr != nil {
 			log.Printf("create refresh token: %v", rtErr)

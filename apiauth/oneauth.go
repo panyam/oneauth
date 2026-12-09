@@ -49,6 +49,9 @@ type OneAuth struct {
 	KeyStore     keys.KeyStorage
 	Blacklist    core.TokenBlacklist
 	RefreshStore core.RefreshTokenStore
+	// RefreshExpiry is OneAuthConfig.RefreshExpiry, read by the token
+	// endpoint's password grant.
+	RefreshExpiry time.Duration
 
 	// Stores backing the new grant flows. Exposed on OneAuth so
 	// transport bindings (DeviceVerificationHandler, the consent
@@ -170,6 +173,12 @@ type OneAuthConfig struct {
 	Issuer       string        // JWT iss claim
 	Audience     string        // JWT aud claim (optional)
 	AccessExpiry time.Duration // default 15 minutes
+
+	// RefreshExpiry is how long a new refresh token lives, on every grant
+	// that issues one. Zero uses core.TokenExpiryRefreshToken (7 days).
+	// Rotation keeps the first token's expiry, so this bounds the whole
+	// family (RFC 9700 §4.14.2); it is how often a user signs in again.
+	RefreshExpiry time.Duration
 
 	// AudienceFunc, when non-nil, is consulted per token mint and per
 	// validation in addition to Audience. The returned string takes
@@ -594,6 +603,7 @@ func NewOneAuth(cfg OneAuthConfig) *OneAuth {
 		g.IDTokens = idTokens
 		g.PKCEPolicy = cfg.PKCEPolicy
 		g.allowedResources = cfg.AllowedResources
+		g.refreshExpiry = cfg.RefreshExpiry
 		authCodeGranter = g
 	}
 	var deviceGranter DeviceCodeGranter
@@ -606,6 +616,7 @@ func NewOneAuth(cfg OneAuthConfig) *OneAuth {
 			cfg.RefreshStore,
 		).(*deviceCodeGranter)
 		g.allowedResources = cfg.AllowedResources
+		g.refreshExpiry = cfg.RefreshExpiry
 		deviceGranter = g
 	}
 	var jwtBearerGranter JwtBearerGranter
@@ -634,6 +645,7 @@ func NewOneAuth(cfg OneAuthConfig) *OneAuth {
 	oa := &OneAuth{
 		IssuerURL:                cfg.Issuer,
 		FAPI2:                    cfg.FAPI2,
+		RefreshExpiry:            cfg.RefreshExpiry,
 		Issuer:                   issuer,
 		Validator:                validator,
 		Introspector:             introspector,

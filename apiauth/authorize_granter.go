@@ -39,6 +39,9 @@ type authorizationCodeGranter struct {
 	// allowedResources is OneAuthConfig.AllowedResources, for a token
 	// request that names a resource when the code carries none.
 	allowedResources []string
+
+	// refreshExpiry is OneAuthConfig.RefreshExpiry.
+	refreshExpiry time.Duration
 }
 
 // NewAuthorizationCodeGranter constructs an AuthorizationCodeGranter
@@ -225,6 +228,7 @@ func (r *authorizationCodeGranter) AuthorizationCodeGrant(ctx context.Context, r
 			Confirmation: refreshConfirmation(authedID, req.Confirmation),
 			OIDC:         oidcGrantFor(entry, r.IDTokens != nil),
 			Resources:    entry.Resources,
+			Expiry:       r.refreshExpiry,
 		})
 		if rtErr == nil && createResp != nil && createResp.Token != nil {
 			pair.RefreshToken = createResp.Token.Token

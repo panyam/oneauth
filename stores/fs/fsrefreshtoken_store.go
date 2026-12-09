@@ -44,7 +44,7 @@ func (s *FSRefreshTokenStore) hashToken(token string) string {
 }
 
 // CreateRefreshToken mints a token that starts a new family at
-// generation 1 and expires after core.TokenExpiryRefreshToken. The
+// generation 1 and expires after req.RefreshTokenLifetime(). The
 // returned record carries the raw token. The file stores it too, under a
 // name derived from its hash.
 func (s *FSRefreshTokenStore) CreateRefreshToken(ctx context.Context, req *core.CreateRefreshTokenRequest) (*core.CreateRefreshTokenResponse, error) {
@@ -75,7 +75,7 @@ func (s *FSRefreshTokenStore) CreateRefreshToken(ctx context.Context, req *core.
 		OIDC:         req.OIDC,
 		Resources:    req.Resources,
 		CreatedAt:    now,
-		ExpiresAt:    now.Add(core.TokenExpiryRefreshToken),
+		ExpiresAt:    now.Add(req.RefreshTokenLifetime()),
 		LastUsedAt:   now,
 		Revoked:      false,
 	}
