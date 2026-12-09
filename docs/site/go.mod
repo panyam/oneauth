@@ -5,7 +5,7 @@ go 1.26.9
 toolchain go1.27.4
 
 require (
-	github.com/panyam/s3gen v0.1.10
+	github.com/panyam/s3gen v0.1.11
 	github.com/stretchr/testify v1.12.1
 	github.com/yuin/goldmark v1.8.2
 	github.com/yuin/goldmark-highlighting v0.0.0-20220208100518-594be1970594
@@ -24,7 +24,7 @@ require (
 	github.com/morrisxyang/xreflect v0.0.0-20231001053442-6df0df9858ba // indirect
 	github.com/panyam/gocurrent v0.1.5 // indirect
 	github.com/panyam/goutils v0.1.17 // indirect
-	github.com/panyam/servicekit v0.2.9 // indirect
+	github.com/panyam/servicekit v0.2.10 // indirect
 	github.com/panyam/templar v0.1.7 // indirect
 	github.com/radovskyb/watcher v1.0.7 // indirect
 	github.com/rogpeppe/go-internal v1.15.0 // indirect
