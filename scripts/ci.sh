@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # CI for oneauth, run the same way on GitHub and on a laptop (panyam/ci-actions local-ci).
 # .github/workflows/ci.yml sets up Go and runs one `make ci-<group>` per job. `make ci` runs every
-# group in turn.
+# group in turn except secrets and zap. scans.yml runs those two on GitHub only, since they take
+# minutes.
 #
 #   scripts/ci.sh all|lint|test-core|test-sub-modules|gae|security|secrets|zap
 #
@@ -196,8 +197,6 @@ case "$group" in
     test_sub_modules
     step gae "Datastore emulator" gae
     security
-    secrets
-    zap
     ;;
   *) echo "usage: $0 all|lint|test-core|test-sub-modules|gae|security|secrets|zap" >&2; exit 2 ;;
 esac
