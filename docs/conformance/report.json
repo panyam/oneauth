@@ -2087,16 +2087,16 @@
       "covers": "OIDF oidcc-dynamic-certification-test-plan, the harness registering its own clients through RFC 7591",
       "source": "tests/oidf-conformance/oidcdyn",
       "tracking": "issue 493",
-      "result": "FAIL",
-      "detail": "23 modules: map[FAILED:2 PASSED:12 REVIEW:7 SKIPPED:1 WARNING:1], 1 against known-gaps.yaml",
-      "ran_at": "2026-12-09 11:52 UTC",
-      "commit": "aa9cd13",
+      "result": "PASS",
+      "detail": "23 modules: map[FAILED:2 PASSED:12 REVIEW:7 SKIPPED:1 WARNING:1], 0 against known-gaps.yaml",
+      "ran_at": "2026-12-09 11:54 UTC",
+      "commit": "f8a39e5",
       "plan": {
         "plan": "oidcc-dynamic-certification-test-plan",
         "variant": {
           "response_type": "code"
         },
-        "plan_id": "w9skwLZrZYpUi",
+        "plan_id": "L4S7s4tkQ48pu",
         "counts": {
           "FAILED": 2,
           "PASSED": 12,
@@ -2104,7 +2104,7 @@
           "SKIPPED": 1,
           "WARNING": 1
         },
-        "against": 1,
+        "against": 0,
         "modules": [
           {
             "module": "oidcc-discovery-endpoint-verification",
@@ -2234,10 +2234,10 @@
             "module": "oidcc-request-uri-signed-rs256",
             "status": "INTERRUPTED",
             "result": "FAILED",
-            "verdict": "REGRESSION",
+            "verdict": "ok",
             "expected": "expected-fail",
             "issue": 599,
-            "note": "EnsureHttpStatusCodeIs201: dynamic registration endpoint returned an unexpected http status"
+            "note": "CheckDiscEndpointRequestObjectSigningAlgValuesSupportedContainsRS256: request_object_signing_alg_values_supported: not found"
           },
           {
             "module": "oidcc-request-uri-unsigned",
@@ -2278,23 +2278,23 @@
       "covers": "OIDF oidcc-dynamic-certification-test-plan with response_type id_token, the opt-in implicit flow",
       "source": "tests/oidf-conformance/oidcdyn",
       "tracking": "issue 507",
-      "result": "FAIL",
-      "detail": "18 modules: map[FAILED:2 PASSED:8 REVIEW:7 WARNING:1], 1 against known-gaps.yaml",
-      "ran_at": "2026-12-09 11:52 UTC",
-      "commit": "aa9cd13",
+      "result": "PASS",
+      "detail": "18 modules: map[FAILED:2 PASSED:8 REVIEW:7 WARNING:1], 0 against known-gaps.yaml",
+      "ran_at": "2026-12-09 11:54 UTC",
+      "commit": "f8a39e5",
       "plan": {
         "plan": "oidcc-dynamic-certification-test-plan-id_token",
         "variant": {
           "response_type": "id_token"
         },
-        "plan_id": "sDzRO75qRF8zD",
+        "plan_id": "EMdJpiYcAySCA",
         "counts": {
           "FAILED": 2,
           "PASSED": 8,
           "REVIEW": 7,
           "WARNING": 1
         },
-        "against": 1,
+        "against": 0,
         "modules": [
           {
             "module": "oidcc-discovery-endpoint-verification",
@@ -2398,10 +2398,10 @@
             "module": "oidcc-request-uri-signed-rs256",
             "status": "INTERRUPTED",
             "result": "FAILED",
-            "verdict": "REGRESSION",
+            "verdict": "ok",
             "expected": "expected-fail",
             "issue": 599,
-            "note": "EnsureHttpStatusCodeIs201: dynamic registration endpoint returned an unexpected http status"
+            "note": "CheckDiscEndpointRequestObjectSigningAlgValuesSupportedContainsRS256: request_object_signing_alg_values_supported: not found"
           },
           {
             "module": "oidcc-request-uri-unsigned",
@@ -2436,23 +2436,23 @@
       "covers": "OIDF oidcc-dynamic-certification-test-plan with response_type \"id_token token\", the opt-in implicit flow",
       "source": "tests/oidf-conformance/oidcdyn",
       "tracking": "issue 507",
-      "result": "FAIL",
-      "detail": "19 modules: map[FAILED:2 PASSED:9 REVIEW:7 WARNING:1], 1 against known-gaps.yaml",
-      "ran_at": "2026-12-09 11:52 UTC",
-      "commit": "aa9cd13",
+      "result": "PASS",
+      "detail": "19 modules: map[FAILED:2 PASSED:9 REVIEW:7 WARNING:1], 0 against known-gaps.yaml",
+      "ran_at": "2026-12-09 11:55 UTC",
+      "commit": "f8a39e5",
       "plan": {
         "plan": "oidcc-dynamic-certification-test-plan-id_token_token",
         "variant": {
           "response_type": "id_token token"
         },
-        "plan_id": "xnjZKqfDZnV57",
+        "plan_id": "agA2dBmRJXNyo",
         "counts": {
           "FAILED": 2,
           "PASSED": 9,
           "REVIEW": 7,
           "WARNING": 1
         },
-        "against": 1,
+        "against": 0,
         "modules": [
           {
             "module": "oidcc-discovery-endpoint-verification",
@@ -2556,10 +2556,10 @@
             "module": "oidcc-request-uri-signed-rs256",
             "status": "INTERRUPTED",
             "result": "FAILED",
-            "verdict": "REGRESSION",
+            "verdict": "ok",
             "expected": "expected-fail",
             "issue": 599,
-            "note": "EnsureHttpStatusCodeIs201: dynamic registration endpoint returned an unexpected http status"
+            "note": "CheckDiscEndpointRequestObjectSigningAlgValuesSupportedContainsRS256: request_object_signing_alg_values_supported: not found"
           },
           {
             "module": "oidcc-request-uri-unsigned",
@@ -2600,10 +2600,10 @@
       "covers": "OIDF oidcc-test-plan with client_secret_post clients",
       "source": "tests/oidf-conformance/oidcdyn",
       "tracking": "issue 494",
-      "result": "FAIL",
-      "detail": "51 modules: map[FAILED:2 PASSED:36 REVIEW:10 SKIPPED:2 WARNING:1], 1 against known-gaps.yaml",
-      "ran_at": "2026-12-09 11:52 UTC",
-      "commit": "aa9cd13",
+      "result": "PASS",
+      "detail": "51 modules: map[FAILED:2 PASSED:36 REVIEW:10 SKIPPED:2 WARNING:1], 0 against known-gaps.yaml",
+      "ran_at": "2026-12-09 11:56 UTC",
+      "commit": "f8a39e5",
       "plan": {
         "plan": "oidcc-test-plan-client_secret_post",
         "variant": {
@@ -2612,7 +2612,7 @@
           "response_mode": "default",
           "response_type": "code"
         },
-        "plan_id": "XUifpgyy8mAmF",
+        "plan_id": "XV9bbYJE0Zifo",
         "counts": {
           "FAILED": 2,
           "PASSED": 36,
@@ -2620,7 +2620,7 @@
           "SKIPPED": 2,
           "WARNING": 1
         },
-        "against": 1,
+        "against": 0,
         "modules": [
           {
             "module": "oidcc-alternate-happy-flow",
@@ -2858,10 +2858,10 @@
             "module": "oidcc-request-uri-signed-rs256",
             "status": "INTERRUPTED",
             "result": "FAILED",
-            "verdict": "REGRESSION",
+            "verdict": "ok",
             "expected": "expected-fail",
             "issue": 599,
-            "note": "EnsureHttpStatusCodeIs201: dynamic registration endpoint returned an unexpected http status"
+            "note": "CheckDiscEndpointRequestObjectSigningAlgValuesSupportedContainsRS256: request_object_signing_alg_values_supported: not found"
           },
           {
             "module": "oidcc-request-uri-unsigned",
@@ -2970,10 +2970,10 @@
       "covers": "OIDF oidcc-test-plan with client_secret_jwt clients",
       "source": "tests/oidf-conformance/oidcdyn",
       "tracking": "issue 494",
-      "result": "FAIL",
-      "detail": "52 modules: map[FAILED:2 PASSED:37 REVIEW:10 SKIPPED:2 WARNING:1], 1 against known-gaps.yaml",
-      "ran_at": "2026-12-09 11:52 UTC",
-      "commit": "aa9cd13",
+      "result": "PASS",
+      "detail": "52 modules: map[FAILED:2 PASSED:37 REVIEW:10 SKIPPED:2 WARNING:1], 0 against known-gaps.yaml",
+      "ran_at": "2026-12-09 11:58 UTC",
+      "commit": "f8a39e5",
       "plan": {
         "plan": "oidcc-test-plan-client_secret_jwt",
         "variant": {
@@ -2982,7 +2982,7 @@
           "response_mode": "default",
           "response_type": "code"
         },
-        "plan_id": "Db0jFERUJ3JDJ",
+        "plan_id": "QgEIJsu4JnI18",
         "counts": {
           "FAILED": 2,
           "PASSED": 37,
@@ -2990,7 +2990,7 @@
           "SKIPPED": 2,
           "WARNING": 1
         },
-        "against": 1,
+        "against": 0,
         "modules": [
           {
             "module": "oidcc-alternate-happy-flow",
@@ -3234,10 +3234,10 @@
             "module": "oidcc-request-uri-signed-rs256",
             "status": "INTERRUPTED",
             "result": "FAILED",
-            "verdict": "REGRESSION",
+            "verdict": "ok",
             "expected": "expected-fail",
             "issue": 599,
-            "note": "EnsureHttpStatusCodeIs201: dynamic registration endpoint returned an unexpected http status"
+            "note": "CheckDiscEndpointRequestObjectSigningAlgValuesSupportedContainsRS256: request_object_signing_alg_values_supported: not found"
           },
           {
             "module": "oidcc-request-uri-unsigned",
@@ -3346,10 +3346,10 @@
       "covers": "OIDF oidcc-test-plan with private_key_jwt clients",
       "source": "tests/oidf-conformance/oidcdyn",
       "tracking": "issue 494",
-      "result": "FAIL",
-      "detail": "54 modules: map[FAILED:2 PASSED:39 REVIEW:10 SKIPPED:2 WARNING:1], 1 against known-gaps.yaml",
-      "ran_at": "2026-12-09 11:52 UTC",
-      "commit": "aa9cd13",
+      "result": "PASS",
+      "detail": "54 modules: map[FAILED:2 PASSED:39 REVIEW:10 SKIPPED:2 WARNING:1], 0 against known-gaps.yaml",
+      "ran_at": "2026-12-09 12:00 UTC",
+      "commit": "f8a39e5",
       "plan": {
         "plan": "oidcc-test-plan-private_key_jwt",
         "variant": {
@@ -3358,7 +3358,7 @@
           "response_mode": "default",
           "response_type": "code"
         },
-        "plan_id": "UEXCMjRNISWZs",
+        "plan_id": "YON5L6vTLQp0B",
         "counts": {
           "FAILED": 2,
           "PASSED": 39,
@@ -3366,7 +3366,7 @@
           "SKIPPED": 2,
           "WARNING": 1
         },
-        "against": 1,
+        "against": 0,
         "modules": [
           {
             "module": "oidcc-alternate-happy-flow",
@@ -3622,10 +3622,10 @@
             "module": "oidcc-request-uri-signed-rs256",
             "status": "INTERRUPTED",
             "result": "FAILED",
-            "verdict": "REGRESSION",
+            "verdict": "ok",
             "expected": "expected-fail",
             "issue": 599,
-            "note": "EnsureHttpStatusCodeIs201: dynamic registration endpoint returned an unexpected http status"
+            "note": "CheckDiscEndpointRequestObjectSigningAlgValuesSupportedContainsRS256: request_object_signing_alg_values_supported: not found"
           },
           {
             "module": "oidcc-request-uri-unsigned",
