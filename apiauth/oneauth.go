@@ -765,6 +765,7 @@ func (oa *OneAuth) RevocationHTTPHandler() *RevocationHandler {
 	return &RevocationHandler{
 		Revoker:           oa.Revoker,
 		Authenticator:     oa.Authenticator,
+		AppStore:          oa.AppStore,
 		AcceptedAudiences: oa.AcceptedAudiences,
 		TrustedProxies:    oa.TrustedProxies,
 	}

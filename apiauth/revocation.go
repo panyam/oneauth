@@ -25,6 +25,13 @@ type RevocationHandler struct {
 	// Authenticator verifies the caller's client credentials.
 	Authenticator ClientAuthenticator
 
+	// AppStore finds a client's registration. With it, a client
+	// registered as public (token_endpoint_auth_method none) revokes its
+	// own tokens with client_id alone, which RFC 7009 §2.1 allows, since it
+	// has no credentials to present (issue 598). Nil requires credentials
+	// from every client.
+	AppStore core.AppRegistrationStore
+
 	// AcceptedAudiences are the URLs the AS will accept as the
 	// `aud` claim of a private_key_jwt / client_secret_jwt client
 	// assertion (OIDC Core §9). When empty the URL of the request
@@ -72,20 +79,12 @@ func (h *RevocationHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	creds, ok := extractClientCredentials(r, nil)
-	if !ok {
-		w.Header().Set("WWW-Authenticate", `Basic realm="revocation"`)
-		h.errorResponse(w, "invalid_client", "Authentication required", http.StatusUnauthorized)
-		return
-	}
-	creds.Audiences = h.AcceptedAudiences
-	if len(creds.Audiences) == 0 {
-		creds.Audiences = []string{derivedAudience(r, h.TrustedProxies)}
-	}
-	authed, err := h.Authenticator.AuthenticateClient(r.Context(), creds)
-	if err != nil {
-		w.Header().Set("WWW-Authenticate", `Basic realm="revocation"`)
-		h.errorResponse(w, "invalid_client", "Invalid client credentials", http.StatusUnauthorized)
+	clientID, gErr := h.authenticate(r)
+	if gErr != nil {
+		if gErr.Code == "invalid_client" {
+			w.Header().Set("WWW-Authenticate", `Basic realm="revocation"`)
+		}
+		h.errorResponse(w, gErr.Code, gErr.Description, gErr.Status)
 		return
 	}
 
@@ -97,7 +96,7 @@ func (h *RevocationHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	hint := r.PostForm.Get("token_type_hint")
 
-	_, err = h.Revoker.Revoke(r.Context(), &RevokeRequest{Token: token, TokenTypeHint: hint, ClientID: authed.ClientID})
+	_, err := h.Revoker.Revoke(r.Context(), &RevokeRequest{Token: token, TokenTypeHint: hint, ClientID: clientID})
 	if errors.Is(err, ErrRevokeNotOwner) {
 		// RFC 7009 §2.1: refuse, and tell the client.
 		span.SetStatus(codes.Error, "token not owned by client")
@@ -107,6 +106,39 @@ func (h *RevocationHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	// RFC 7009 §2.2: 200 OK, including for tokens that were invalid
 	h.okResponse(w)
+}
+
+// authenticate returns the client the revocation is for. A client with
+// credentials authenticates as at the token endpoint. A client sending
+// only client_id is accepted when it is registered as public, since it has
+// no credentials (RFC 7009 §2.1), and never under FAPI 2.0, which has no
+// public clients. Anything else is invalid_client.
+func (h *RevocationHandler) authenticate(r *http.Request) (string, *GrantError) {
+	unauthenticated := &GrantError{Code: "invalid_client", Description: "Authentication required", Status: http.StatusUnauthorized}
+	creds, ok := extractClientCredentials(r, nil)
+	if !ok {
+		clientID := r.PostForm.Get("client_id")
+		if clientID == "" || isFAPI(h.Authenticator) {
+			return "", unauthenticated
+		}
+		reg, gErr := clientRegistration(r.Context(), h.AppStore, clientID)
+		if gErr != nil {
+			return "", gErr
+		}
+		if reg == nil || isConfidentialAuthMethod(reg.TokenEndpointAuthMethod) {
+			return "", unauthenticated
+		}
+		return clientID, nil
+	}
+	creds.Audiences = h.AcceptedAudiences
+	if len(creds.Audiences) == 0 {
+		creds.Audiences = []string{derivedAudience(r, h.TrustedProxies)}
+	}
+	authed, err := h.Authenticator.AuthenticateClient(r.Context(), creds)
+	if err != nil {
+		return "", &GrantError{Code: "invalid_client", Description: "Invalid client credentials", Status: http.StatusUnauthorized}
+	}
+	return authed.ClientID, nil
 }
 
 // okResponse sends 200 OK with no body (RFC 7009 §2.2).
