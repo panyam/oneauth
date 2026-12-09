@@ -37,9 +37,10 @@ const jarIssuer = "https://as.example.com"
 
 type jarFixture struct {
 	*parFixture
-	key   *ecdsa.PrivateKey
-	apps  *core.InMemoryAppStore
-	verif *apiauth.RequestObjectVerifier
+	keyStore keys.KeyStorage
+	key      *ecdsa.PrivateKey
+	apps     *core.InMemoryAppStore
+	verif    *apiauth.RequestObjectVerifier
 }
 
 // newJARFixture is the PAR fixture with request objects on. par-client
@@ -64,7 +65,7 @@ func newJARFixture(t *testing.T, fapi2 bool) *jarFixture {
 	verif.SigningAlgs = []string{"PS256", "ES256"}
 	f := newPARFixture(t)
 	f.authz.RequestObjects = verif
-	return &jarFixture{parFixture: f, key: key, apps: apps, verif: verif}
+	return &jarFixture{parFixture: f, keyStore: ks, key: key, apps: apps, verif: verif}
 }
 
 // requestClaims is a valid request object's claims for parForm's request.
@@ -269,4 +270,40 @@ func TestJAR_OneAuthConfig(t *testing.T) {
 	assert.Equal(t, apiauth.DefaultRequestObjectSigningAlgs, apiauth.NewOneAuth(base(false, &apiauth.JARConfig{})).RequestObjectSigningAlgs())
 	assert.Equal(t, []string{"PS256", "ES256", "EdDSA"}, apiauth.NewOneAuth(base(true, &apiauth.JARConfig{})).RequestObjectSigningAlgs())
 	assert.Panics(t, func() { apiauth.NewOneAuth(base(false, &apiauth.JARConfig{SigningAlgs: []string{"HS256"}})) })
+}
+
+// RFC 9126 §2.1 and RFC 7521 §4.2: a client authenticating with
+// private_key_jwt may leave client_id out of the push, since the assertion
+// names it. A FAPI 2.0 Message Signing client does exactly that, with the
+// request object as the only other parameter.
+func TestJAR_PARTakesTheClientFromTheAssertion(t *testing.T) {
+	f := newJARFixture(t, true)
+	_, err := f.apps.SaveApp(context.Background(), &core.SaveAppRequest{App: &core.AppRegistration{ClientID: parClientID, TokenEndpointAuthMethod: "private_key_jwt"}})
+	require.NoError(t, err)
+	f.handler.AppStore = f.apps
+	f.handler.Authenticator = apiauth.NewClientAuthenticatorWithOptions(f.keyStore, apiauth.ClientAuthenticatorOptions{AppStore: f.apps})
+	f.handler.AcceptedAudiences = []string{jarIssuer}
+
+	assertion := func() string {
+		now := time.Now()
+		tok, err := jwt.NewWithClaims(jwt.SigningMethodES256, jwt.MapClaims{
+			"iss": parClientID, "sub": parClientID, "aud": jarIssuer, "jti": now.Format(time.RFC3339Nano),
+			"iat": now.Unix(), "exp": now.Add(time.Minute).Unix(),
+		}).SignedString(f.key)
+		require.NoError(t, err)
+		return tok
+	}
+	form := url.Values{
+		"request":               {f.sign(t, requestClaims())},
+		"client_assertion_type": {apiauth.ClientAssertionTypeJWTBearer},
+		"client_assertion":      {assertion()},
+	}
+	requestURI := f.pushOK(t, form, "")
+	req, errCode, desc := f.authorize(t, requestURI, parClientID)
+	require.Empty(t, errCode, desc)
+	assert.Equal(t, parClientID, req.ClientID)
+
+	form.Set("client_assertion", "not-a-jwt")
+	rr := f.push(t, form, "")
+	assert.Equal(t, http.StatusUnauthorized, rr.Code, rr.Body.String())
 }

@@ -221,6 +221,23 @@ func (h *PARHandler) authenticate(r *http.Request) (string, *GrantError) {
 	if lookupID == "" {
 		lookupID = formClientID
 	}
+	if lookupID == "" && creds.ClientAssertion != "" && h.Authenticator != nil {
+		// RFC 7521 §4.2: the assertion names the client, so client_id may
+		// be left out (RFC 9126 §2.1 allows it whenever the client
+		// authenticates). The verified assertion's client is the one bound.
+		resp, err := h.Authenticator.AuthenticateClient(r.Context(), &AuthenticateClientRequest{
+			ClientAssertionType: creds.ClientAssertionType,
+			ClientAssertion:     creds.ClientAssertion,
+			Audiences:           h.acceptedAudiences(r),
+		})
+		if ge := clientMetadataGrantError(err); ge != nil {
+			return "", ge
+		}
+		if err != nil || resp == nil || resp.ClientID == "" {
+			return "", invalidClient("client authentication failed")
+		}
+		return resp.ClientID, nil
+	}
 	if lookupID == "" {
 		return "", invalidRequest("client_id is required")
 	}
