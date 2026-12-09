@@ -5,7 +5,7 @@
 # say so. `accepted` entries may cite closed issues: that is where the
 # decision was made.
 #
-# Needs gh, authenticated through GH_TOKEN or GITHUB_TOKEN. The nightly
+# Needs gh, authenticated through GH_TOKEN or GITHUB_TOKEN. The release
 # conformance workflow runs it, and `make gapcheck` runs it locally.
 set -euo pipefail
 cd "$(dirname "$0")/.."
