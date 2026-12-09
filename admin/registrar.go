@@ -313,13 +313,19 @@ func (h *AppRegistrar) validateAuthorizationResponseAlg(md *DCRRequest) error {
 	return fmt.Errorf("%w: authorization_signed_response_alg %q is not supported (authorization_signing_alg_values_supported)", ErrInvalidClientMetadata, alg)
 }
 
-// validateRequestObjectMetadata refuses request-object metadata the AS
-// can't honor: a request_object_signing_alg it doesn't verify (`none` and
-// HMAC included), or require_signed_request_object while request objects
-// are off, which would make every authorization request fail.
+// validateRequestObjectMetadata checks request-object metadata. With
+// request objects off it refuses require_signed_request_object, which
+// would make every authorization request fail, and drops
+// request_object_signing_alg, which RFC 7591 §2 lets a server ignore, so
+// clients that always send it still register. With them on it refuses an
+// algorithm the AS doesn't verify, `none` and HMAC included.
 func (h *AppRegistrar) validateRequestObjectMetadata(md *DCRRequest) error {
-	if md.RequireSignedRequestObject && len(h.RequestObjectSigningAlgs) == 0 {
-		return fmt.Errorf("%w: require_signed_request_object needs request objects, which this server doesn't accept (request_parameter_supported)", ErrInvalidClientMetadata)
+	if len(h.RequestObjectSigningAlgs) == 0 {
+		if md.RequireSignedRequestObject {
+			return fmt.Errorf("%w: require_signed_request_object needs request objects, which this server doesn't accept (request_parameter_supported)", ErrInvalidClientMetadata)
+		}
+		md.RequestObjectSigningAlg = ""
+		return nil
 	}
 	alg := md.RequestObjectSigningAlg
 	if alg == "" || slices.Contains(h.RequestObjectSigningAlgs, alg) {

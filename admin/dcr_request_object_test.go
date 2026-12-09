@@ -62,6 +62,20 @@ func TestDCR_RequireSignedRequestObjectIsRefusedWhenJAROff(t *testing.T) {
 	assert.Equal(t, "invalid_client_metadata", resp["error"])
 }
 
+// RFC 7591 §2 lets the server ignore metadata it doesn't support. With
+// request objects off, request_object_signing_alg is dropped rather than
+// refused, so a client that always sends it still registers, as before
+// issue 338. The OIDF Dynamic OP plan's clients do.
+//
+// See: https://www.rfc-editor.org/rfc/rfc7591#section-2
+func TestDCR_RequestObjectAlgIsIgnoredWhenJAROff(t *testing.T) {
+	r := jarRegistrar()
+	code, resp := registerWith(t, r, `{"client_name":"jar","redirect_uris":["https://rp.example/cb"],"grant_types":["authorization_code"],"request_object_signing_alg":"RS256"}`)
+	require.Equal(t, http.StatusCreated, code, resp)
+	assert.Nil(t, resp["request_object_signing_alg"], "not echoed, since it isn't honored")
+	assert.Empty(t, storedApp(t, r, resp).RequestObjectSigningAlg)
+}
+
 // RFC 7592 PUT replaces the metadata and checks it the same way.
 func TestDCR_RequestObjectMetadataUpdates(t *testing.T) {
 	r := jarRegistrar("PS256", "ES256")

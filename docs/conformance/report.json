@@ -7,8 +7,8 @@
       "source": "tests/conformance",
       "result": "PASS",
       "detail": "ratchet OK — no diff against known-gaps.yaml",
-      "ran_at": "2026-11-22 11:25 UTC",
-      "commit": "3050a91"
+      "ran_at": "2026-12-09 11:52 UTC",
+      "commit": "aa9cd13"
     },
     {
       "name": "oidf-config",
@@ -16,9 +16,9 @@
       "covers": "OIDF oidcc-config-certification-test-plan, the discovery document check by check",
       "source": "tests/oidf-conformance (TestOIDF_OIDCC_ConfigCert_Discovery)",
       "result": "PASS",
-      "detail": "ok  \tgithub.com/panyam/oneauth/tests/oidf-conformance\t1.643s",
-      "ran_at": "2026-11-22 11:25 UTC",
-      "commit": "3050a91"
+      "detail": "ok  \tgithub.com/panyam/oneauth/tests/oidf-conformance\t1.245s",
+      "ran_at": "2026-12-09 11:52 UTC",
+      "commit": "aa9cd13"
     },
     {
       "name": "oidf-fapi2",
@@ -28,8 +28,8 @@
       "tracking": "mission 98",
       "result": "PASS",
       "detail": "52 modules: map[PASSED:46 REVIEW:4 WARNING:2], 0 against known-gaps.yaml",
-      "ran_at": "2026-12-02 23:06 UTC",
-      "commit": "bd42444",
+      "ran_at": "2026-12-09 11:52 UTC",
+      "commit": "aa9cd13",
       "plan": {
         "plan": "fapi2-security-profile-final-test-plan",
         "variant": {
@@ -40,7 +40,7 @@
           "openid": "openid_connect",
           "sender_constrain": "dpop"
         },
-        "plan_id": "inaDL7etzIaJB",
+        "plan_id": "sux7w3fSxSDlA",
         "counts": {
           "PASSED": 46,
           "REVIEW": 4,
@@ -385,8 +385,8 @@
       "tracking": "mission 592",
       "result": "PASS",
       "detail": "66 modules: map[PASSED:60 REVIEW:4 WARNING:2], 0 against known-gaps.yaml",
-      "ran_at": "2026-12-09 11:15 UTC",
-      "commit": "6d246f4-dirty",
+      "ran_at": "2026-12-09 11:52 UTC",
+      "commit": "aa9cd13",
       "plan": {
         "plan": "fapi2-message-signing-final-test-plan",
         "variant": {
@@ -399,7 +399,7 @@
           "openid": "openid_connect",
           "sender_constrain": "dpop"
         },
-        "plan_id": "srKANwXTygkWY",
+        "plan_id": "HKJUs4PdWL3dH",
         "counts": {
           "PASSED": 60,
           "REVIEW": 4,
@@ -828,15 +828,15 @@
       "tracking": "mission 477",
       "result": "PASS",
       "detail": "35 modules: map[PASSED:29 REVIEW:4 SKIPPED:1 WARNING:1], 0 against known-gaps.yaml",
-      "ran_at": "2026-11-22 23:08 UTC",
-      "commit": "a752eed",
+      "ran_at": "2026-12-09 11:52 UTC",
+      "commit": "aa9cd13",
       "plan": {
         "plan": "oidcc-basic-certification-test-plan",
         "variant": {
           "client_registration": "static_client",
           "server_metadata": "discovery"
         },
-        "plan_id": "6IbYsQMORgJj2",
+        "plan_id": "KVF3Gsa77Duqt",
         "counts": {
           "PASSED": 29,
           "REVIEW": 4,
@@ -907,7 +907,7 @@
             "result": "REVIEW",
             "verdict": "ok",
             "expected": "expected-review",
-            "issue": 338
+            "issue": 599
           },
           {
             "module": "oidcc-ensure-request-with-acr-values-succeeds",
@@ -1048,7 +1048,7 @@
             "result": "SKIPPED",
             "verdict": "ok",
             "expected": "expected-skip",
-            "issue": 338
+            "issue": 599
           },
           {
             "module": "oidcc-userinfo-get",
@@ -1079,15 +1079,15 @@
       "tracking": "issue 500",
       "result": "PASS",
       "detail": "35 modules: map[FAILED:1 PASSED:29 REVIEW:4 WARNING:1], 0 against known-gaps.yaml",
-      "ran_at": "2026-11-22 11:25 UTC",
-      "commit": "3050a91",
+      "ran_at": "2026-12-09 11:52 UTC",
+      "commit": "aa9cd13",
       "plan": {
         "plan": "oidcc-formpost-basic-certification-test-plan",
         "variant": {
           "client_registration": "static_client",
           "server_metadata": "discovery"
         },
-        "plan_id": "IEavJfUB0YC3p",
+        "plan_id": "xblFVCv3yIE7j",
         "counts": {
           "FAILED": 1,
           "PASSED": 29,
@@ -1158,7 +1158,7 @@
             "result": "REVIEW",
             "verdict": "ok",
             "expected": "expected-review",
-            "issue": 338
+            "issue": 599
           },
           {
             "module": "oidcc-ensure-request-with-acr-values-succeeds",
@@ -1299,7 +1299,7 @@
             "result": "FAILED",
             "verdict": "ok",
             "expected": "expected-fail",
-            "issue": 338,
+            "issue": 599,
             "note": "CheckCallbackHttpMethodIsPost: The HTTP method used at redirect_uri is not 'POST'"
           },
           {
@@ -1331,15 +1331,15 @@
       "tracking": "issue 526",
       "result": "PASS",
       "detail": "54 modules: map[PASSED:42 REVIEW:8 SKIPPED:2 WARNING:2], 0 against known-gaps.yaml",
-      "ran_at": "2026-11-22 11:25 UTC",
-      "commit": "3050a91",
+      "ran_at": "2026-12-09 11:52 UTC",
+      "commit": "aa9cd13",
       "plan": {
         "plan": "oidcc-implicit-certification-test-plan",
         "variant": {
           "client_registration": "static_client",
           "server_metadata": "discovery"
         },
-        "plan_id": "QkFqVxNmZJbAB",
+        "plan_id": "qsu8puCqB7mwU",
         "counts": {
           "PASSED": 42,
           "REVIEW": 8,
@@ -1430,7 +1430,7 @@
             "result": "REVIEW",
             "verdict": "ok",
             "expected": "expected-review",
-            "issue": 338
+            "issue": 599
           },
           {
             "module": "oidcc-ensure-request-object-with-redirect-uri",
@@ -1438,7 +1438,7 @@
             "result": "REVIEW",
             "verdict": "ok",
             "expected": "expected-review",
-            "issue": 338
+            "issue": 599
           },
           {
             "module": "oidcc-ensure-request-with-acr-values-succeeds",
@@ -1670,7 +1670,7 @@
             "result": "SKIPPED",
             "verdict": "ok",
             "expected": "expected-skip",
-            "issue": 338
+            "issue": 599
           },
           {
             "module": "oidcc-unsigned-request-object-supported-correctly-or-rejected-as-unsupported",
@@ -1678,7 +1678,7 @@
             "result": "SKIPPED",
             "verdict": "ok",
             "expected": "expected-skip",
-            "issue": 338
+            "issue": 599
           },
           {
             "module": "oidcc-userinfo-get",
@@ -1709,15 +1709,15 @@
       "tracking": "issue 526",
       "result": "PASS",
       "detail": "54 modules: map[FAILED:2 PASSED:42 REVIEW:8 WARNING:2], 0 against known-gaps.yaml",
-      "ran_at": "2026-11-22 11:25 UTC",
-      "commit": "3050a91",
+      "ran_at": "2026-12-09 11:52 UTC",
+      "commit": "aa9cd13",
       "plan": {
         "plan": "oidcc-formpost-implicit-certification-test-plan",
         "variant": {
           "client_registration": "static_client",
           "server_metadata": "discovery"
         },
-        "plan_id": "6WPx1pnJAmymr",
+        "plan_id": "cbqiyQCIDf2Bv",
         "counts": {
           "FAILED": 2,
           "PASSED": 42,
@@ -1808,7 +1808,7 @@
             "result": "REVIEW",
             "verdict": "ok",
             "expected": "expected-review",
-            "issue": 338
+            "issue": 599
           },
           {
             "module": "oidcc-ensure-request-object-with-redirect-uri",
@@ -1816,7 +1816,7 @@
             "result": "REVIEW",
             "verdict": "ok",
             "expected": "expected-review",
-            "issue": 338
+            "issue": 599
           },
           {
             "module": "oidcc-ensure-request-with-acr-values-succeeds",
@@ -2048,7 +2048,7 @@
             "result": "FAILED",
             "verdict": "ok",
             "expected": "expected-fail",
-            "issue": 338,
+            "issue": 599,
             "note": "CheckCallbackHttpMethodIsPost: The HTTP method used at redirect_uri is not 'POST'"
           },
           {
@@ -2057,7 +2057,7 @@
             "result": "FAILED",
             "verdict": "ok",
             "expected": "expected-fail",
-            "issue": 338,
+            "issue": 599,
             "note": "CheckCallbackHttpMethodIsPost: The HTTP method used at redirect_uri is not 'POST'"
           },
           {
@@ -2087,16 +2087,16 @@
       "covers": "OIDF oidcc-dynamic-certification-test-plan, the harness registering its own clients through RFC 7591",
       "source": "tests/oidf-conformance/oidcdyn",
       "tracking": "issue 493",
-      "result": "PASS",
-      "detail": "23 modules: map[FAILED:2 PASSED:12 REVIEW:7 SKIPPED:1 WARNING:1], 0 against known-gaps.yaml",
-      "ran_at": "2026-11-22 11:25 UTC",
-      "commit": "3050a91",
+      "result": "FAIL",
+      "detail": "23 modules: map[FAILED:2 PASSED:12 REVIEW:7 SKIPPED:1 WARNING:1], 1 against known-gaps.yaml",
+      "ran_at": "2026-12-09 11:52 UTC",
+      "commit": "aa9cd13",
       "plan": {
         "plan": "oidcc-dynamic-certification-test-plan",
         "variant": {
           "response_type": "code"
         },
-        "plan_id": "loZ8OfF8Z8edj",
+        "plan_id": "w9skwLZrZYpUi",
         "counts": {
           "FAILED": 2,
           "PASSED": 12,
@@ -2104,7 +2104,7 @@
           "SKIPPED": 1,
           "WARNING": 1
         },
-        "against": 0,
+        "against": 1,
         "modules": [
           {
             "module": "oidcc-discovery-endpoint-verification",
@@ -2132,7 +2132,7 @@
             "result": "REVIEW",
             "verdict": "ok",
             "expected": "expected-review",
-            "issue": 338
+            "issue": 599
           },
           {
             "module": "oidcc-idtoken-rs256",
@@ -2234,10 +2234,10 @@
             "module": "oidcc-request-uri-signed-rs256",
             "status": "INTERRUPTED",
             "result": "FAILED",
-            "verdict": "ok",
+            "verdict": "REGRESSION",
             "expected": "expected-fail",
-            "issue": 338,
-            "note": "CheckDiscEndpointRequestObjectSigningAlgValuesSupportedContainsRS256: request_object_signing_alg_values_supported: not found"
+            "issue": 599,
+            "note": "EnsureHttpStatusCodeIs201: dynamic registration endpoint returned an unexpected http status"
           },
           {
             "module": "oidcc-request-uri-unsigned",
@@ -2245,7 +2245,7 @@
             "result": "FAILED",
             "verdict": "ok",
             "expected": "expected-fail",
-            "issue": 338,
+            "issue": 599,
             "note": "CheckIfAuthorizationEndpointError: The authorization was expected to succeed, but the server returned an error from the authorization endpoint"
           },
           {
@@ -2278,23 +2278,23 @@
       "covers": "OIDF oidcc-dynamic-certification-test-plan with response_type id_token, the opt-in implicit flow",
       "source": "tests/oidf-conformance/oidcdyn",
       "tracking": "issue 507",
-      "result": "PASS",
-      "detail": "18 modules: map[FAILED:2 PASSED:8 REVIEW:7 WARNING:1], 0 against known-gaps.yaml",
-      "ran_at": "2026-11-22 11:25 UTC",
-      "commit": "3050a91",
+      "result": "FAIL",
+      "detail": "18 modules: map[FAILED:2 PASSED:8 REVIEW:7 WARNING:1], 1 against known-gaps.yaml",
+      "ran_at": "2026-12-09 11:52 UTC",
+      "commit": "aa9cd13",
       "plan": {
         "plan": "oidcc-dynamic-certification-test-plan-id_token",
         "variant": {
           "response_type": "id_token"
         },
-        "plan_id": "F7nl0TWrVN595",
+        "plan_id": "sDzRO75qRF8zD",
         "counts": {
           "FAILED": 2,
           "PASSED": 8,
           "REVIEW": 7,
           "WARNING": 1
         },
-        "against": 0,
+        "against": 1,
         "modules": [
           {
             "module": "oidcc-discovery-endpoint-verification",
@@ -2322,7 +2322,7 @@
             "result": "REVIEW",
             "verdict": "ok",
             "expected": "expected-review",
-            "issue": 338
+            "issue": 599
           },
           {
             "module": "oidcc-idtoken-rs256",
@@ -2398,10 +2398,10 @@
             "module": "oidcc-request-uri-signed-rs256",
             "status": "INTERRUPTED",
             "result": "FAILED",
-            "verdict": "ok",
+            "verdict": "REGRESSION",
             "expected": "expected-fail",
-            "issue": 338,
-            "note": "CheckDiscEndpointRequestObjectSigningAlgValuesSupportedContainsRS256: request_object_signing_alg_values_supported: not found"
+            "issue": 599,
+            "note": "EnsureHttpStatusCodeIs201: dynamic registration endpoint returned an unexpected http status"
           },
           {
             "module": "oidcc-request-uri-unsigned",
@@ -2409,7 +2409,7 @@
             "result": "FAILED",
             "verdict": "ok",
             "expected": "expected-fail",
-            "issue": 338,
+            "issue": 599,
             "note": "CheckIfAuthorizationEndpointError: The authorization was expected to succeed, but the server returned an error from the authorization endpoint"
           },
           {
@@ -2436,23 +2436,23 @@
       "covers": "OIDF oidcc-dynamic-certification-test-plan with response_type \"id_token token\", the opt-in implicit flow",
       "source": "tests/oidf-conformance/oidcdyn",
       "tracking": "issue 507",
-      "result": "PASS",
-      "detail": "19 modules: map[FAILED:2 PASSED:9 REVIEW:7 WARNING:1], 0 against known-gaps.yaml",
-      "ran_at": "2026-11-22 11:25 UTC",
-      "commit": "3050a91",
+      "result": "FAIL",
+      "detail": "19 modules: map[FAILED:2 PASSED:9 REVIEW:7 WARNING:1], 1 against known-gaps.yaml",
+      "ran_at": "2026-12-09 11:52 UTC",
+      "commit": "aa9cd13",
       "plan": {
         "plan": "oidcc-dynamic-certification-test-plan-id_token_token",
         "variant": {
           "response_type": "id_token token"
         },
-        "plan_id": "ZwVMgQfP6yMfD",
+        "plan_id": "xnjZKqfDZnV57",
         "counts": {
           "FAILED": 2,
           "PASSED": 9,
           "REVIEW": 7,
           "WARNING": 1
         },
-        "against": 0,
+        "against": 1,
         "modules": [
           {
             "module": "oidcc-discovery-endpoint-verification",
@@ -2480,7 +2480,7 @@
             "result": "REVIEW",
             "verdict": "ok",
             "expected": "expected-review",
-            "issue": 338
+            "issue": 599
           },
           {
             "module": "oidcc-idtoken-rs256",
@@ -2556,10 +2556,10 @@
             "module": "oidcc-request-uri-signed-rs256",
             "status": "INTERRUPTED",
             "result": "FAILED",
-            "verdict": "ok",
+            "verdict": "REGRESSION",
             "expected": "expected-fail",
-            "issue": 338,
-            "note": "CheckDiscEndpointRequestObjectSigningAlgValuesSupportedContainsRS256: request_object_signing_alg_values_supported: not found"
+            "issue": 599,
+            "note": "EnsureHttpStatusCodeIs201: dynamic registration endpoint returned an unexpected http status"
           },
           {
             "module": "oidcc-request-uri-unsigned",
@@ -2567,7 +2567,7 @@
             "result": "FAILED",
             "verdict": "ok",
             "expected": "expected-fail",
-            "issue": 338,
+            "issue": 599,
             "note": "CheckIfAuthorizationEndpointError: The authorization was expected to succeed, but the server returned an error from the authorization endpoint"
           },
           {
@@ -2600,10 +2600,10 @@
       "covers": "OIDF oidcc-test-plan with client_secret_post clients",
       "source": "tests/oidf-conformance/oidcdyn",
       "tracking": "issue 494",
-      "result": "PASS",
-      "detail": "51 modules: map[FAILED:2 PASSED:36 REVIEW:10 SKIPPED:2 WARNING:1], 0 against known-gaps.yaml",
-      "ran_at": "2026-11-22 11:25 UTC",
-      "commit": "3050a91",
+      "result": "FAIL",
+      "detail": "51 modules: map[FAILED:2 PASSED:36 REVIEW:10 SKIPPED:2 WARNING:1], 1 against known-gaps.yaml",
+      "ran_at": "2026-12-09 11:52 UTC",
+      "commit": "aa9cd13",
       "plan": {
         "plan": "oidcc-test-plan-client_secret_post",
         "variant": {
@@ -2612,7 +2612,7 @@
           "response_mode": "default",
           "response_type": "code"
         },
-        "plan_id": "SkYOBriO28dPO",
+        "plan_id": "XUifpgyy8mAmF",
         "counts": {
           "FAILED": 2,
           "PASSED": 36,
@@ -2620,7 +2620,7 @@
           "SKIPPED": 2,
           "WARNING": 1
         },
-        "against": 0,
+        "against": 1,
         "modules": [
           {
             "module": "oidcc-alternate-happy-flow",
@@ -2692,7 +2692,7 @@
             "result": "REVIEW",
             "verdict": "ok",
             "expected": "expected-review",
-            "issue": 338
+            "issue": 599
           },
           {
             "module": "oidcc-ensure-request-with-acr-values-succeeds",
@@ -2858,10 +2858,10 @@
             "module": "oidcc-request-uri-signed-rs256",
             "status": "INTERRUPTED",
             "result": "FAILED",
-            "verdict": "ok",
+            "verdict": "REGRESSION",
             "expected": "expected-fail",
-            "issue": 338,
-            "note": "CheckDiscEndpointRequestObjectSigningAlgValuesSupportedContainsRS256: request_object_signing_alg_values_supported: not found"
+            "issue": 599,
+            "note": "EnsureHttpStatusCodeIs201: dynamic registration endpoint returned an unexpected http status"
           },
           {
             "module": "oidcc-request-uri-unsigned",
@@ -2869,7 +2869,7 @@
             "result": "FAILED",
             "verdict": "ok",
             "expected": "expected-fail",
-            "issue": 338,
+            "issue": 599,
             "note": "CheckIfAuthorizationEndpointError: The authorization was expected to succeed, but the server returned an error from the authorization endpoint"
           },
           {
@@ -2935,7 +2935,7 @@
             "result": "SKIPPED",
             "verdict": "ok",
             "expected": "expected-skip",
-            "issue": 338
+            "issue": 599
           },
           {
             "module": "oidcc-userinfo-get",
@@ -2970,10 +2970,10 @@
       "covers": "OIDF oidcc-test-plan with client_secret_jwt clients",
       "source": "tests/oidf-conformance/oidcdyn",
       "tracking": "issue 494",
-      "result": "PASS",
-      "detail": "52 modules: map[FAILED:2 PASSED:37 REVIEW:10 SKIPPED:2 WARNING:1], 0 against known-gaps.yaml",
-      "ran_at": "2026-11-22 11:25 UTC",
-      "commit": "3050a91",
+      "result": "FAIL",
+      "detail": "52 modules: map[FAILED:2 PASSED:37 REVIEW:10 SKIPPED:2 WARNING:1], 1 against known-gaps.yaml",
+      "ran_at": "2026-12-09 11:52 UTC",
+      "commit": "aa9cd13",
       "plan": {
         "plan": "oidcc-test-plan-client_secret_jwt",
         "variant": {
@@ -2982,7 +2982,7 @@
           "response_mode": "default",
           "response_type": "code"
         },
-        "plan_id": "P0884PNWnUIn7",
+        "plan_id": "Db0jFERUJ3JDJ",
         "counts": {
           "FAILED": 2,
           "PASSED": 37,
@@ -2990,7 +2990,7 @@
           "SKIPPED": 2,
           "WARNING": 1
         },
-        "against": 0,
+        "against": 1,
         "modules": [
           {
             "module": "oidcc-alternate-happy-flow",
@@ -3068,7 +3068,7 @@
             "result": "REVIEW",
             "verdict": "ok",
             "expected": "expected-review",
-            "issue": 338
+            "issue": 599
           },
           {
             "module": "oidcc-ensure-request-with-acr-values-succeeds",
@@ -3234,10 +3234,10 @@
             "module": "oidcc-request-uri-signed-rs256",
             "status": "INTERRUPTED",
             "result": "FAILED",
-            "verdict": "ok",
+            "verdict": "REGRESSION",
             "expected": "expected-fail",
-            "issue": 338,
-            "note": "CheckDiscEndpointRequestObjectSigningAlgValuesSupportedContainsRS256: request_object_signing_alg_values_supported: not found"
+            "issue": 599,
+            "note": "EnsureHttpStatusCodeIs201: dynamic registration endpoint returned an unexpected http status"
           },
           {
             "module": "oidcc-request-uri-unsigned",
@@ -3245,7 +3245,7 @@
             "result": "FAILED",
             "verdict": "ok",
             "expected": "expected-fail",
-            "issue": 338,
+            "issue": 599,
             "note": "CheckIfAuthorizationEndpointError: The authorization was expected to succeed, but the server returned an error from the authorization endpoint"
           },
           {
@@ -3311,7 +3311,7 @@
             "result": "SKIPPED",
             "verdict": "ok",
             "expected": "expected-skip",
-            "issue": 338
+            "issue": 599
           },
           {
             "module": "oidcc-userinfo-get",
@@ -3346,10 +3346,10 @@
       "covers": "OIDF oidcc-test-plan with private_key_jwt clients",
       "source": "tests/oidf-conformance/oidcdyn",
       "tracking": "issue 494",
-      "result": "PASS",
-      "detail": "54 modules: map[FAILED:2 PASSED:39 REVIEW:10 SKIPPED:2 WARNING:1], 0 against known-gaps.yaml",
-      "ran_at": "2026-11-22 11:25 UTC",
-      "commit": "3050a91",
+      "result": "FAIL",
+      "detail": "54 modules: map[FAILED:2 PASSED:39 REVIEW:10 SKIPPED:2 WARNING:1], 1 against known-gaps.yaml",
+      "ran_at": "2026-12-09 11:52 UTC",
+      "commit": "aa9cd13",
       "plan": {
         "plan": "oidcc-test-plan-private_key_jwt",
         "variant": {
@@ -3358,7 +3358,7 @@
           "response_mode": "default",
           "response_type": "code"
         },
-        "plan_id": "kIrR0ukUpZxCK",
+        "plan_id": "UEXCMjRNISWZs",
         "counts": {
           "FAILED": 2,
           "PASSED": 39,
@@ -3366,7 +3366,7 @@
           "SKIPPED": 2,
           "WARNING": 1
         },
-        "against": 0,
+        "against": 1,
         "modules": [
           {
             "module": "oidcc-alternate-happy-flow",
@@ -3444,7 +3444,7 @@
             "result": "REVIEW",
             "verdict": "ok",
             "expected": "expected-review",
-            "issue": 338
+            "issue": 599
           },
           {
             "module": "oidcc-ensure-request-with-acr-values-succeeds",
@@ -3622,10 +3622,10 @@
             "module": "oidcc-request-uri-signed-rs256",
             "status": "INTERRUPTED",
             "result": "FAILED",
-            "verdict": "ok",
+            "verdict": "REGRESSION",
             "expected": "expected-fail",
-            "issue": 338,
-            "note": "CheckDiscEndpointRequestObjectSigningAlgValuesSupportedContainsRS256: request_object_signing_alg_values_supported: not found"
+            "issue": 599,
+            "note": "EnsureHttpStatusCodeIs201: dynamic registration endpoint returned an unexpected http status"
           },
           {
             "module": "oidcc-request-uri-unsigned",
@@ -3633,7 +3633,7 @@
             "result": "FAILED",
             "verdict": "ok",
             "expected": "expected-fail",
-            "issue": 338,
+            "issue": 599,
             "note": "CheckIfAuthorizationEndpointError: The authorization was expected to succeed, but the server returned an error from the authorization endpoint"
           },
           {
@@ -3699,7 +3699,7 @@
             "result": "SKIPPED",
             "verdict": "ok",
             "expected": "expected-skip",
-            "issue": 338
+            "issue": 599
           },
           {
             "module": "oidcc-userinfo-get",
@@ -3736,8 +3736,8 @@
       "tracking": "issue 495",
       "result": "PASS",
       "detail": "23 modules: map[SKIPPED:1 SUCCESS:22], 0 against known-gaps.yaml",
-      "ran_at": "2026-11-22 11:25 UTC",
-      "commit": "3050a91",
+      "ran_at": "2026-12-09 11:52 UTC",
+      "commit": "aa9cd13",
       "plan": {
         "plan": "mcp-auth-gosdk",
         "counts": {
@@ -3875,8 +3875,8 @@
       "tracking": "issue 495",
       "result": "PASS",
       "detail": "23 modules: map[SKIPPED:1 SUCCESS:22], 0 against known-gaps.yaml",
-      "ran_at": "2026-11-22 11:25 UTC",
-      "commit": "3050a91",
+      "ran_at": "2026-12-09 11:52 UTC",
+      "commit": "aa9cd13",
       "plan": {
         "plan": "mcp-auth-mcpkit",
         "counts": {
@@ -4014,8 +4014,8 @@
       "tracking": "issue 521",
       "result": "PASS",
       "detail": "23 modules: map[SKIPPED:1 SUCCESS:22], 0 against known-gaps.yaml",
-      "ran_at": "2026-11-22 11:25 UTC",
-      "commit": "3050a91",
+      "ran_at": "2026-12-09 11:52 UTC",
+      "commit": "aa9cd13",
       "plan": {
         "plan": "mcp-auth-ts",
         "counts": {
@@ -4153,8 +4153,8 @@
       "tracking": "issue 496",
       "result": "PASS",
       "detail": "12 modules: map[SUCCESS:12], 0 against known-gaps.yaml",
-      "ran_at": "2026-11-22 11:25 UTC",
-      "commit": "3050a91",
+      "ran_at": "2026-12-09 11:52 UTC",
+      "commit": "aa9cd13",
       "plan": {
         "plan": "mcp-auth-as",
         "counts": {
@@ -4231,9 +4231,9 @@
       "covers": "Interop with a live Keycloak, as resource server and as client (tokens, DPoP, RAR, ID tokens)",
       "source": "tests/keycloak",
       "result": "PASS",
-      "detail": "go test: 72 passed, 0 skipped, 0 failed (top-level tests)",
-      "ran_at": "2026-11-22 23:07 UTC",
-      "commit": "a752eed"
+      "detail": "go test: 79 passed, 0 skipped, 0 failed (top-level tests)",
+      "ran_at": "2026-12-09 11:52 UTC",
+      "commit": "aa9cd13"
     },
     {
       "name": "jarm",
@@ -4242,8 +4242,8 @@
       "source": "scripts/exercise-jarm.sh (tests/keycloak/cmd/exercise-jarm)",
       "tracking": "issue 409",
       "result": "PASS",
-      "ran_at": "2026-11-22 11:25 UTC",
-      "commit": "3050a91"
+      "ran_at": "2026-12-09 11:52 UTC",
+      "commit": "aa9cd13"
     },
     {
       "name": "authlete",
@@ -4252,8 +4252,8 @@
       "source": "tests/authlete",
       "result": "PASS",
       "detail": "go test: 17 passed, 1 skipped, 0 failed (top-level tests)",
-      "ran_at": "2026-11-22 23:45 UTC",
-      "commit": "a752eed"
+      "ran_at": "2026-12-09 11:52 UTC",
+      "commit": "aa9cd13"
     },
     {
       "name": "oauch",
@@ -4263,8 +4263,8 @@
       "tracking": "issue 567",
       "result": "PASS",
       "detail": "133 OAuch tests: 87 passed, 46 known, 0 now passing, 0 against expected.yaml",
-      "ran_at": "2026-11-23 01:19 UTC",
-      "commit": "cb68b94-dirty"
+      "ran_at": "2026-12-09 11:52 UTC",
+      "commit": "aa9cd13"
     }
   ],
   "gaps": [
