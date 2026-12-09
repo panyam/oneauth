@@ -7,8 +7,8 @@ toolchain go1.27.4
 require (
 	github.com/golang-jwt/jwt/v5 v5.3.1
 	github.com/modelcontextprotocol/go-sdk v1.8.0
-	github.com/panyam/mcpkit v0.8.26
-	github.com/panyam/mcpkit/ext/auth v0.8.26
+	github.com/panyam/mcpkit v0.8.27
+	github.com/panyam/mcpkit/ext/auth v0.8.27
 	github.com/panyam/oneauth v0.3.30
 	github.com/stretchr/testify v1.12.1
 	gopkg.in/yaml.v3 v3.0.1
@@ -23,7 +23,7 @@ require (
 	github.com/google/jsonschema-go v0.4.3 // indirect
 	github.com/gorilla/websocket v1.5.4-0.20240701034025-d67f41855da4 // indirect
 	github.com/invopop/jsonschema v0.14.0 // indirect
-	github.com/panyam/gocurrent v0.1.4 // indirect
+	github.com/panyam/gocurrent v0.1.5 // indirect
 	github.com/panyam/goutils v0.1.17 // indirect
 	github.com/panyam/servicekit v0.2.9 // indirect
 	github.com/pb33f/ordered-map/v2 v2.3.1 // indirect

@@ -70,8 +70,8 @@ github.com/panyam/demokit v0.0.35 h1:iO1Rr5JuZBZll4tSu7LME4Kx9OewSk/lOTG7zY/J6zc
 github.com/panyam/demokit v0.0.35/go.mod h1:NuNq8iFxV7HmqM1idz/jNvf/dOyk6LA9vc4XDW3Knr4=
 github.com/panyam/demokit/notebook v0.0.35 h1:kGb9JkiVwmWOyqAQ6gtL8jH4/KqR7bnI3roRBeozMww=
 github.com/panyam/demokit/notebook v0.0.35/go.mod h1:412YG4kCp9K/VqrfAg6cJqaBhcRQOi0Jc81Nc75nf0k=
-github.com/panyam/gocurrent v0.1.4 h1:0ec8QcmwWRcDw3XNsWpb5daCECuwFQZgO4LFly1+JD4=
-github.com/panyam/gocurrent v0.1.4/go.mod h1:456+JKFMjKaVYkAk6zeqPE+5NYjnvgg9CwMLDcaXKS4=
+github.com/panyam/gocurrent v0.1.5 h1:vTS/D8XWq3+tK8fo6ljufbXeiF+9bSMWS8VuIDUqT8c=
+github.com/panyam/gocurrent v0.1.5/go.mod h1:456+JKFMjKaVYkAk6zeqPE+5NYjnvgg9CwMLDcaXKS4=
 github.com/rivo/uniseg v0.4.7 h1:WUdvkW8uEhrYfLC4ZzdpI2ztxP1I582+49Oc5Mq64VQ=
 github.com/rivo/uniseg v0.4.7/go.mod h1:FN3SvrM+Zdj16jyLfmOkMNblXMcoc8DfTHruCPUcx88=
 github.com/rogpeppe/go-internal v1.15.0 h1:D0RCU5rMAp+SpgkiNdrjfJ+LX4J1M32V2NeCY7EJ6hc=
