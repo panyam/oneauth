@@ -313,7 +313,7 @@ Of this table, CodeQL, govulncheck and gitleaks run in CI today, and gosec runs 
 
 | Tool | Purpose | Run as |
 |---|---|---|
-| **OWASP ZAP** | Baseline (passive) scan of a running `cmd/oneauth-server`, with the AJAX spider. It is unauthenticated and does not fail the build; findings go to the run's `zap_scan` artifact (0.1.42). | `zaproxy/action-baseline` in the `zap` job of `ci.yml`, on every push to main, with rules in `.zap-rules.tsv` |
+| **OWASP ZAP** | Baseline (passive) scan of a running `cmd/oneauth-server`, with the AJAX spider. It is unauthenticated and does not fail the build; findings go to the run's `zap_scan` artifact (0.1.42). | `make ci-zap` (`scripts/ci.sh`, the ZAP Docker image) in the `zap` job of `ci.yml`, on every push to main, with rules in `.zap-rules.tsv` |
 
 An authenticated active scan (ZAP's AuthHelper add-on driving OIDC discovery and the code flow, from a `tests/security/zap-plan.yaml`) is still the plan, not built.
 

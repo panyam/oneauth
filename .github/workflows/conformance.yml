@@ -1,3 +1,4 @@
+# local-ci: github-only. The hour-long conformance suites run on release and by hand.
 name: Conformance
 
 # Every suite in conformance/suites.yaml, through `make conformance`, the

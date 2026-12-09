@@ -1,0 +1,16 @@
+# old command -> where it went, or why it's gone
+unformatted=$(git ls-files '*.go' | xargs gofmt -l) -> make fmtcheck, the same check, from scripts/ci.sh lint
+[ -n "$unformatted" ] -> make fmtcheck
+(cd $mod && go build ./...) -> scripts/ci.sh build_submodules, the same loop
+cd tests/oidf-conformance && GOWORK=off go test -count=1 ./... -> scripts/ci.sh tooling_tests, GOWORK=off gotest tests/oidf-conformance -count=1 ./...
+cd tests/mcpauth && GOWORK=off go test -count=1 ./... && GOWORK=off go vet ./... -> scripts/ci.sh tooling_tests, gotest and go vet in tests/mcpauth
+cd tests/oauch && GOWORK=off go test -count=1 ./... && GOWORK=off go vet ./... -> scripts/ci.sh tooling_tests, gotest and go vet in tests/oauch
+race="" -> scripts/ci.sh race(), -race except on Windows
+[ "$RUNNER_OS" = "Linux" ]; then race="-race"; fi -> scripts/ci.sh race(), -race except on Windows
+[ "$GROUP" = "core" ] -> the matrix group is now two jobs, make ci-test-core and make ci-test-sub-modules
+go test $race -count=1 -short ./... -> scripts/ci.sh test_core, gotest . $(race) -count=1 -short ./...
+(cd $mod && go test $race -count=1 -short ./...) || fail=1 -> scripts/ci.sh test_sub_modules, one step per module
+go install golang.org/x/vuln/cmd/govulncheck@v1.10.0 # same pin as the Makefile -> scripts/ci.sh security, go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+govulncheck ./... -> scripts/ci.sh security, go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+PORT=19876 ADMIN_AUTH_TYPE=api-key PUBLIC_URL=http://localhost:19876 ADMIN_API_KEY=ci-test-key KEYSTORE_TYPE=memory USER_STORES_TYPE=fs USER_STORES_PATH=/tmp/oneauth-zap JWT_SECRET_KEY=ci-jwt-secret-for-zap-testing-32-bytes JWT_ISSUER=oneauth-ci ./build/oneauth-server & -> scripts/ci.sh zap_scan, same settings on a free port, users under build/zap
+curl -sf http://localhost:19876/_ah/health && break -> scripts/ci.sh zap_scan, on the free port
