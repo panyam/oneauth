@@ -30,8 +30,10 @@ import (
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/sha256"
+	"crypto/tls"
 	"encoding/base64"
 	"encoding/json"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -76,6 +78,9 @@ type Server struct {
 	groupsOverage  bool
 	deviceInterval time.Duration
 	deviceExpiry   time.Duration
+	listener       net.Listener
+	baseURL        string
+	tlsConfig      *tls.Config
 
 	mu       sync.Mutex
 	users    map[string]map[string]any // by sub
@@ -150,7 +155,35 @@ func WithDeviceExpiry(d time.Duration) Option {
 	return func(s *Server) { s.deviceExpiry = d }
 }
 
-// New starts a fake issuer and closes it when the test ends.
+// WithListener has the fake serve on ln, such as one bound to an address
+// a container reaches, rather than a fresh 127.0.0.1 port. The fake closes
+// ln when it closes.
+func WithListener(ln net.Listener) Option {
+	return func(s *Server) { s.listener = ln }
+}
+
+// WithBaseURL sets the issuer: the URL the fake names as "issuer" in
+// discovery and as "iss" in every ID token, and the origin of every
+// endpoint discovery lists. An app outside the fake's own host dials it
+// there, such as https://192.168.1.5:7443 from a pod. base has no trailing
+// slash. Without it the issuer is the listener's own address, as
+// Server.URL gives it.
+func WithBaseURL(base string) Option {
+	return func(s *Server) { s.baseURL = strings.TrimSuffix(base, "/") }
+}
+
+// WithTLS has the fake serve HTTPS with cfg, whose Certificates name the
+// address the app dials. Without Certificates the fake uses httptest's
+// own certificate for 127.0.0.1, which only a client trusting
+// Server.Client's pool accepts. With WithTLS and no WithBaseURL, the
+// issuer is https on the listener's address.
+func WithTLS(cfg *tls.Config) Option {
+	return func(s *Server) { s.tlsConfig = cfg }
+}
+
+// New starts a fake issuer and closes it when the test ends. A process
+// outside a test, such as cmd/fakeoidc, passes a testing.TB of its own
+// that implements Helper, Fatal and Cleanup.
 func New(t testing.TB, opts ...Option) *Server {
 	t.Helper()
 	s := &Server{
@@ -179,7 +212,20 @@ func New(t testing.TB, opts ...Option) *Server {
 	mux.HandleFunc("GET /device", s.verificationPage)
 	mux.HandleFunc("GET /logout", s.logout)
 	mux.HandleFunc("POST "+GraphPath+"/me/getMemberObjects", s.getMemberObjects)
-	s.Server = httptest.NewServer(mux)
+	s.Server = httptest.NewUnstartedServer(mux)
+	if s.listener != nil {
+		_ = s.Server.Listener.Close()
+		s.Server.Listener = s.listener
+	}
+	if s.tlsConfig != nil {
+		s.Server.TLS = s.tlsConfig
+		s.Server.StartTLS()
+	} else {
+		s.Server.Start()
+	}
+	if s.baseURL != "" {
+		s.Server.URL = s.baseURL
+	}
 	t.Cleanup(s.Close)
 	return s
 }
