@@ -14,7 +14,7 @@ conformance-report:
 	$(MAKE) -C conformance report
 
 # Every `class: open` entry in known-gaps.yaml must cite an open issue
-# (mission 489). Needs gh; the nightly conformance workflow runs it too.
+# (mission 489). Needs gh; the release conformance workflow runs it too.
 gapcheck:
 	./scripts/check-known-gaps.sh
 
