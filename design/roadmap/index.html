@@ -522,6 +522,31 @@
 </table>
 <p>Not done: encrypted responses, and PS256 with an RSA key (the JWKS lists the key under RS256 only).</p>
 <hr />
+<h2 id="fapi-20-message-signing-run-mission-592">FAPI 2.0 Message Signing run (mission #592) <a class="anchor" href="#fapi-20-message-signing-run-mission-592">¶</a></h2>
+<p>A FAPI 2.0 client signs each authorization request (JAR, RFC 9101), pushes it through PAR, and gets a JARM response. <code>make exercise-fapi2-message-signing</code> runs the OIDF Message Signing plan, and <code>oidf-fapi2-ms</code> runs it in <code>make conformance</code>. See <a href="/oneauth/specs/rfc-9101/">RFC 9101</a>.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Delivery</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>594</td>
+<td>The exercise, its ratchet and the conformance suite (issue 593)</td>
+<td>Merged</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>OneAuthConfig.JAR</code>: request objects at PAR and <code>/authorize</code>, <code>require_signed_request_object</code>, <code>request_object_signing_alg</code> (issue 338)</td>
+<td>In review</td>
+</tr>
+</tbody>
+</table>
+<p>Not done: <code>request_uri</code> fetched from a client URL, and the OIDC plans with JAR on (issue 599); encrypted request objects (issue 332).</p>
+<hr />
 <h2 id="execution-order">Execution Order <a class="anchor" href="#execution-order">¶</a></h2>
 <pre><code class="language-mermaid">flowchart TD
     subgraph BUGS[&quot;Bug Fixes&quot;]

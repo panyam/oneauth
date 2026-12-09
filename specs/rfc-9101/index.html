@@ -365,74 +365,75 @@ agrees and asks for PAR alone; FAPI 2.0 Message Signing adds JAR on top<br />
 for non-repudiation.</li>
 </ul>
 <h2 id="oneauth-status">OneAuth status <a class="anchor" href="#oneauth-status">¶</a></h2>
+<p><code>OneAuthConfig.JAR</code> turns request objects on (issue 338). The reference<br />
+server&rsquo;s switch is <code>code_flow.jar</code>. With it on, oneauth-server passes the<br />
+OIDF FAPI 2.0 Message Signing plan (<code>make exercise-fapi2-message-signing</code>).</p>
 <table>
 <thead>
 <tr>
 <th>9101 surface</th>
 <th>Status</th>
-<th>Where (grep-verified)</th>
+<th>Where</th>
 <th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>request</code> parameter at <code>/authorize</code></td>
-<td><strong>Gap</strong></td>
-<td><code>apiauth/authorize.go</code> <code>AuthorizationHandler.ValidateValues</code> refuses it with <code>request_not_supported</code> (OIDC Core §6.1, #479)</td>
-<td>Tracked under #338</td>
-</tr>
-<tr>
-<td><code>request_uri</code> parameter at <code>/authorize</code></td>
-<td><strong>Partial</strong></td>
-<td><code>AuthorizationHandler.ParseAndValidate</code> → <code>resolvePushedRequest</code></td>
-<td>Works for references issued by oneauth&rsquo;s own <code>/par</code> since 0.1.38 (see <a href="/oneauth/specs/rfc-9126/"><code>RFC_9126.md</code></a>). Any other reference gets <code>request_uri_not_supported</code> (#479). Fetching a request object from a client-hosted URL, and signed request objects in general, are the gap (#338)</td>
+<td><code>request</code> parameter at PAR and <code>/authorize</code></td>
+<td><strong>Supported</strong></td>
+<td><code>AuthorizationHandler.RequestObjectParams</code>, called by <code>PARHandler</code> and <code>AuthorizationHandler.ParseAndValidate</code></td>
+<td>The verified object&rsquo;s parameters plus the outer <code>client_id</code> make the request, and nothing else from outside it (§6.3, RFC 9126 §3). A bad object gets <code>invalid_request_object</code>. Without <code>JAR</code>, <code>request</code> is still refused with <code>request_not_supported</code></td>
 </tr>
 <tr>
 <td>Request JWT signature validation</td>
-<td><strong>Gap</strong></td>
-<td>—</td>
-<td>Can reuse <code>apiauth/client_authenticator.go</code> JWS validation primitives — same key lookup, same algorithm allowlist</td>
+<td><strong>Supported</strong></td>
+<td><code>RequestObjectVerifier.Verify</code></td>
+<td>The client&rsquo;s <code>private_key_jwt</code> key: the KeyStore entry DCR stored, or its <code>jwks_uri</code>. <code>none</code> and HMAC are refused. Algorithms are <code>JARConfig.SigningAlgs</code>, by default <code>DefaultRequestObjectSigningAlgs</code>, or PS256, ES256 and EdDSA under <code>FAPI2</code></td>
 </tr>
 <tr>
-<td>Request JWT claim extraction (override URL params)</td>
-<td><strong>Gap</strong></td>
-<td>—</td>
-<td>Per §6.1 — JWT claims authoritative</td>
+<td>Claim checks</td>
+<td><strong>Supported</strong></td>
+<td><code>RequestObjectVerifier.Verify</code></td>
+<td><code>client_id</code> equals the outer one, <code>iss</code> equals it when present, <code>aud</code> contains the issuer when present, no nested <code>request</code> or <code>request_uri</code>. Under <code>FAPI2</code>, <code>aud</code>, <code>exp</code> and <code>nbf</code> are required, <code>exp</code> is at most 60 minutes after <code>nbf</code>, and <code>nbf</code> at most 60 minutes in the past (Message Signing §5.3.1)</td>
 </tr>
 <tr>
-<td><code>request_parameter_supported</code>, <code>request_uri_parameter_supported</code>, etc. AS metadata</td>
-<td><strong>Gap</strong></td>
-<td><code>apiauth/as_metadata.go</code> lacks these fields</td>
-<td>Discovery advertisement</td>
+<td><code>request_uri</code> from oneauth&rsquo;s own <code>/par</code></td>
+<td><strong>Supported</strong></td>
+<td><code>AuthorizationHandler.ParseAndValidate</code></td>
+<td>See <a href="/oneauth/specs/rfc-9126/"><code>RFC_9126.md</code></a>. PAR may also take its client from a <code>private_key_jwt</code> assertion with no <code>client_id</code></td>
 </tr>
 <tr>
-<td><code>require_signed_request_object</code> per-client</td>
+<td><code>request_uri</code> fetched from a client URL</td>
 <td><strong>Gap</strong></td>
-<td><code>admin/dcr.go</code> <code>DCRRequest</code> lacks the field</td>
-<td>Per-client enforcement</td>
+<td>refused with <code>request_uri_not_supported</code></td>
+<td>Issue 599. FAPI 2.0 requires PAR, so it doesn&rsquo;t need this</td>
+</tr>
+<tr>
+<td>AS metadata</td>
+<td><strong>Supported</strong></td>
+<td><code>ASServerMetadata.RequestParameterSupported</code>, <code>RequestObjectSigningAlgValuesSupported</code>, <code>RequireSignedRequestObject</code>; <code>OneAuth.RequestObjectSigningAlgs</code></td>
+<td><code>request_uri_parameter_supported</code> isn&rsquo;t advertised, since only PAR references resolve</td>
+</tr>
+<tr>
+<td><code>require_signed_request_object</code></td>
+<td><strong>Supported</strong></td>
+<td>per client in DCR (<code>AppRegistration.RequireSignedRequestObject</code>), per deployment in <code>JARConfig.RequireSignedRequestObject</code></td>
+<td>A plain request from such a client gets <code>invalid_request</code>. DCR refuses the field while JAR is off</td>
+</tr>
+<tr>
+<td><code>request_object_signing_alg</code> per client</td>
+<td><strong>Supported</strong></td>
+<td><code>AppRegistration.RequestObjectSigningAlg</code></td>
+<td>Must be one of the server&rsquo;s algorithms</td>
 </tr>
 <tr>
 <td>Encrypted request objects (JWE)</td>
 <td><strong>Gap</strong></td>
 <td>—</td>
-<td>Tracked under <a href="/oneauth/specs/rfc-7516/">RFC_7516.md</a> JWE gap; rarely needed</td>
+<td>Issue 332; rarely needed</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Implementation sketch.</strong> JAR composes well with existing OneAuth<br />
-machinery:</p>
-<ol>
-<li>Use the same JWS verifier already wired for <code>private_key_jwt</code> client<br />
-auth — same allowlist, same key lookup by <code>kid</code> against the client&rsquo;s<br />
-registered <code>jwks</code> / <code>jwks_uri</code>.</li>
-<li>Parse incoming <code>/authorize</code> for <code>request</code> / <code>request_uri</code>. If present,<br />
-validate JWT (signature, <code>iss == client_id</code>, <code>aud</code> matches issuer<br />
-URL, <code>exp</code> / <code>iat</code>). Use JWT claims as the canonical authorization<br />
-request; ignore URL params except <code>client_id</code>, <code>request</code>, <code>request_uri</code>.</li>
-<li>Add metadata fields + DCR fields.</li>
-<li>(Phase 2) Add policy enforcement: <code>require_signed_request_object</code><br />
-per-client and per-deployment.</li>
-</ol>
 <h2 id="related-rfcs">Related RFCs <a class="anchor" href="#related-rfcs">¶</a></h2>
 <ul>
 <li><a href="/oneauth/specs/rfc-9126/">RFC 9126</a> — PAR; pairs naturally with JAR</li>
