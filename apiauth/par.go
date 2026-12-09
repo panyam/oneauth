@@ -119,7 +119,16 @@ func (h *PARHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	payload := pushedPayload(r.PostForm)
+	pushed, errCode, errDescription := h.Authorization.RequestObjectParams(r.Context(), withClientID(r.PostForm, clientID))
+	if errCode != "" {
+		status := http.StatusBadRequest
+		if errCode == "server_error" {
+			status = http.StatusInternalServerError
+		}
+		h.writeError(w, &GrantError{Code: errCode, Description: errDescription, Status: status})
+		return
+	}
+	payload := pushedPayload(pushed)
 	payload.Set("client_id", clientID)
 
 	confirmation, gErr := h.resolveDPoPBinding(w, r, payload)
@@ -177,6 +186,17 @@ func (h *PARHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		"request_uri": requestURI,
 		"expires_in":  int64(expiry.Seconds()),
 	})
+}
+
+// withClientID is form with client_id set to the authenticated client's,
+// which a client authenticating by assertion may not have sent.
+func withClientID(form url.Values, clientID string) url.Values {
+	v := url.Values{}
+	for name, values := range form {
+		v[name] = values
+	}
+	v.Set("client_id", clientID)
+	return v
 }
 
 // authenticate resolves the client behind the push.

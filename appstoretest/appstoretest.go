@@ -222,6 +222,8 @@ func TestAllFieldsRoundTrip(t *testing.T, factory Factory) {
 		BackchannelLogoutSessionRequired:   true,
 		DPoPBoundAccessTokens:              true,
 		RequirePushedAuthorizationRequests: true,
+		RequireSignedRequestObject:         true,
+		RequestObjectSigningAlg:            "ES256",
 
 		JWKSURI:                        "https://full.example/jwks.json",
 		TokenEndpointAuthSigningAlg:    "PS256",
@@ -289,6 +291,12 @@ func TestAllFieldsRoundTrip(t *testing.T, factory Factory) {
 	// since it has no stored key (issue 507).
 	if got.JWKSURI != "https://full.example/jwks.json" {
 		t.Errorf("JWKSURI=%q", got.JWKSURI)
+	}
+	if !got.RequireSignedRequestObject {
+		t.Errorf("RequireSignedRequestObject=false, want true")
+	}
+	if got.RequestObjectSigningAlg != "ES256" {
+		t.Errorf("RequestObjectSigningAlg=%q, want ES256", got.RequestObjectSigningAlg)
 	}
 	if got.TokenEndpointAuthSigningAlg != "PS256" {
 		t.Errorf("TokenEndpointAuthSigningAlg=%q", got.TokenEndpointAuthSigningAlg)

@@ -50,6 +50,11 @@ type AppRegistrationEntity struct {
 	// RFC 9126 §6 require_pushed_authorization_requests (issue 88).
 	RequirePushedAuthorizationRequests bool `datastore:"require_pushed_authorization_requests,noindex"`
 
+	// RFC 9101 §10.5 require_signed_request_object and OIDC Registration
+	// §2 request_object_signing_alg (issue 338).
+	RequireSignedRequestObject bool   `datastore:"require_signed_request_object,noindex"`
+	RequestObjectSigningAlg    string `datastore:"request_object_signing_alg,noindex"`
+
 	// OIDC Registration §2 metadata (issue 507).
 	JWKSURI                     string `datastore:"jwks_uri,noindex"`
 	TokenEndpointAuthSigningAlg string `datastore:"token_endpoint_auth_signing_alg,noindex"`
@@ -194,6 +199,8 @@ func appRegToEntity(key *datastore.Key, app *core.AppRegistration) *AppRegistrat
 		BackchannelLogoutSessionRequired:   app.BackchannelLogoutSessionRequired,
 		DPoPBoundAccessTokens:              app.DPoPBoundAccessTokens,
 		RequirePushedAuthorizationRequests: app.RequirePushedAuthorizationRequests,
+		RequireSignedRequestObject:         app.RequireSignedRequestObject,
+		RequestObjectSigningAlg:            app.RequestObjectSigningAlg,
 		JWKSURI:                            app.JWKSURI,
 		TokenEndpointAuthSigningAlg:        app.TokenEndpointAuthSigningAlg,
 		LogoURI:                            app.LogoURI,
@@ -229,6 +236,8 @@ func entityToAppReg(e *AppRegistrationEntity) *core.AppRegistration {
 		BackchannelLogoutSessionRequired:   e.BackchannelLogoutSessionRequired,
 		DPoPBoundAccessTokens:              e.DPoPBoundAccessTokens,
 		RequirePushedAuthorizationRequests: e.RequirePushedAuthorizationRequests,
+		RequireSignedRequestObject:         e.RequireSignedRequestObject,
+		RequestObjectSigningAlg:            e.RequestObjectSigningAlg,
 		JWKSURI:                            e.JWKSURI,
 		TokenEndpointAuthSigningAlg:        e.TokenEndpointAuthSigningAlg,
 		LogoURI:                            e.LogoURI,

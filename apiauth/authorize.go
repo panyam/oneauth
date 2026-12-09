@@ -250,6 +250,14 @@ type AuthorizationHandler struct {
 	//
 	// See: https://openid.net/specs/oauth-v2-jarm.html
 	ResponseSigner AuthorizationResponseSigner
+
+	// RequestObjects verifies RFC 9101 request objects, which h accepts
+	// in the `request` parameter only when it is set; without it a
+	// request object is refused with request_not_supported.
+	// MountAuthorize sets it from OneAuthConfig.JAR.
+	//
+	// See: https://www.rfc-editor.org/rfc/rfc9101
+	RequestObjects *RequestObjectVerifier
 }
 
 // ParseAndValidate parses an HTTP request's query / form into an
@@ -316,7 +324,14 @@ func (h *AuthorizationHandler) ParseAndValidate(r *http.Request) (req *Authoriza
 		if reg != nil && reg.RequirePushedAuthorizationRequests {
 			return nil, true, "invalid_request", "this client is registered to send authorization requests only through the pushed authorization request endpoint (RFC 9126 §6)"
 		}
-		return h.ValidateValues(r.Context(), values)
+		params, errCode, errDescription := h.RequestObjectParams(r.Context(), values)
+		if errCode != "" {
+			// The redirect is the outer parameters' when they name a
+			// registered one, as for a request ValidateValues refuses.
+			req, displayErr, _, _ = h.validateClientAndRedirect(r.Context(), values)
+			return req, displayErr, errCode, errDescription
+		}
+		return h.ValidateValues(r.Context(), params)
 	}
 
 	// RFC 9126 §4: client_id is REQUIRED alongside request_uri, so the
@@ -374,6 +389,49 @@ func (h *AuthorizationHandler) resolvePushedRequest(ctx context.Context, request
 		return nil, true, "invalid_request", "request_uri was not issued to this client"
 	}
 	return record, false, "", ""
+}
+
+// RequestObjectParams returns the authorization request values carry. For
+// a request with a `request` parameter that is the verified request
+// object's parameters plus the outer client_id, and nothing else from the
+// outer request (RFC 9101 §6.3, RFC 9126 §3); a request object that fails
+// verification gets invalid_request_object. A request without one is
+// returned unchanged, unless the server or the client requires request
+// objects, which gets invalid_request. Without RequestObjects, values come
+// back unchanged and ValidateValues refuses a `request` parameter.
+//
+// PAR calls it on the pushed form and /authorize on a request that didn't
+// come through PAR, so a request object is checked once, where it arrives.
+func (h *AuthorizationHandler) RequestObjectParams(ctx context.Context, values url.Values) (params url.Values, errCode, errDescription string) {
+	if h.RequestObjects == nil {
+		return values, "", ""
+	}
+	clientID := strings.TrimSpace(values.Get("client_id"))
+	if !values.Has("request") {
+		required, gErr := h.RequestObjects.requiresSignedRequest(ctx, clientID)
+		if gErr != nil {
+			return nil, gErr.Code, gErr.Description
+		}
+		if required {
+			return nil, "invalid_request", "this server requires the authorization request as a signed request object (RFC 9101 §10.5)"
+		}
+		return values, "", ""
+	}
+	if clientID == "" {
+		return nil, "invalid_request", "client_id is required alongside a request object (RFC 9101 §5)"
+	}
+	params, err := h.RequestObjects.Verify(ctx, clientID, values.Get("request"), time.Now())
+	if errors.Is(err, errInvalidRequestObject) {
+		return nil, "invalid_request_object", err.Error()
+	}
+	if ge := clientMetadataGrantError(err); ge != nil {
+		return nil, ge.Code, ge.Description
+	}
+	if err != nil {
+		return nil, "server_error", "could not verify the request object"
+	}
+	params.Set("client_id", clientID)
+	return params, "", ""
 }
 
 // ValidateValues applies the RFC 6749 §4.1.1 syntax checks and the

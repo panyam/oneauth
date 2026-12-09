@@ -2,6 +2,7 @@ package apiauth
 
 import (
 	"strconv"
+	"strings"
 	"time"
 
 	"go.opentelemetry.io/otel/trace"
@@ -110,6 +111,10 @@ type OneAuth struct {
 	// AuthorizationResponseSigner signs JARM authorization responses. Nil
 	// when OneAuthConfig.JARM is.
 	AuthorizationResponseSigner AuthorizationResponseSigner
+
+	// RequestObjects verifies RFC 9101 request objects at PAR and
+	// /authorize. Nil when OneAuthConfig.JAR is.
+	RequestObjects *RequestObjectVerifier
 
 	// Hooks — lifecycle callbacks grouped by concern.
 	Hooks Hooks
@@ -376,6 +381,14 @@ type OneAuthConfig struct {
 	// See: https://openid.net/specs/oauth-v2-jarm.html
 	JARM *JARMConfig
 
+	// JAR, when non-nil, accepts authorization requests sent as signed
+	// request objects (RFC 9101) at PAR and /authorize, verified against
+	// the keys each client registered for private_key_jwt. Under FAPI2
+	// the FAPI 2.0 Message Signing rules apply too.
+	//
+	// See: https://www.rfc-editor.org/rfc/rfc9101
+	JAR *JARConfig
+
 	// OIDC, when non-nil, turns on OpenID Connect Core: the
 	// authorization-code grant returns an ID token whenever the granted
 	// scope includes "openid", and UserinfoHTTPHandler serves the user's
@@ -465,6 +478,29 @@ func NewOneAuth(cfg OneAuthConfig) *OneAuth {
 			if err != nil {
 				panic("apiauth: NewOneAuth: JARM: " + err.Error())
 			}
+		}
+	}
+
+	var requestObjects *RequestObjectVerifier
+	if cfg.JAR != nil {
+		requestObjects = NewRequestObjectVerifier(cfg.KeyStore, cfg.AppStore, cfg.ClientJWKSFetcher)
+		requestObjects.Issuer = cfg.Issuer
+		requestObjects.FAPI2 = cfg.FAPI2
+		requestObjects.RequireSignedRequestObject = cfg.JAR.RequireSignedRequestObject
+		requestObjects.SigningAlgs = cfg.JAR.SigningAlgs
+		if len(requestObjects.SigningAlgs) == 0 {
+			requestObjects.SigningAlgs = DefaultRequestObjectSigningAlgs
+			if cfg.FAPI2 {
+				requestObjects.SigningAlgs = fapi2AssertionAlgs
+			}
+		}
+		for _, alg := range requestObjects.SigningAlgs {
+			if alg == "none" || strings.HasPrefix(alg, "HS") {
+				panic("apiauth: NewOneAuth: JAR.SigningAlgs: " + alg + " is not allowed; a request object must carry the client's own signature")
+			}
+		}
+		if cfg.Issuer == "" {
+			panic("apiauth: NewOneAuth: JAR needs Issuer, which a request object's aud must name")
 		}
 	}
 
@@ -633,6 +669,7 @@ func NewOneAuth(cfg OneAuthConfig) *OneAuth {
 		Hooks:                    cfg.Hooks,
 
 		AuthorizationResponseSigner: responseSigner,
+		RequestObjects:              requestObjects,
 	}
 	return oa
 }
@@ -645,6 +682,17 @@ func (oa *OneAuth) AuthorizationSigningAlgs() []string {
 		return nil
 	}
 	return oa.AuthorizationResponseSigner.AuthorizationSigningAlgs()
+}
+
+// RequestObjectSigningAlgs lists the algorithms request objects may be
+// signed with, for request_object_signing_alg_values_supported in AS
+// metadata and for admin.AppRegistrar.RequestObjectSigningAlgs. It is nil
+// when OneAuthConfig.JAR is.
+func (oa *OneAuth) RequestObjectSigningAlgs() []string {
+	if oa.RequestObjects == nil {
+		return nil
+	}
+	return oa.RequestObjects.SigningAlgs
 }
 
 // UserinfoSigningAlgs lists the algorithms the userinfo endpoint signs

@@ -48,6 +48,11 @@ type AppRegistrationModel struct {
 	// RFC 9126 §6 require_pushed_authorization_requests (issue 88).
 	RequirePushedAuthorizationRequests bool `gorm:"not null;default:false"`
 
+	// RFC 9101 §10.5 require_signed_request_object and OIDC Registration
+	// §2 request_object_signing_alg (issue 338).
+	RequireSignedRequestObject bool   `gorm:"not null;default:false"`
+	RequestObjectSigningAlg    string `gorm:"size:16"`
+
 	// OIDC Registration §2 metadata (issue 507).
 	JWKSURI                     string `gorm:"column:jwks_uri;size:512"`
 	TokenEndpointAuthSigningAlg string `gorm:"size:16"`
@@ -173,6 +178,8 @@ func appRegistrationToModel(app *core.AppRegistration) *AppRegistrationModel {
 		BackchannelLogoutSessionRequired:   app.BackchannelLogoutSessionRequired,
 		DPoPBoundAccessTokens:              app.DPoPBoundAccessTokens,
 		RequirePushedAuthorizationRequests: app.RequirePushedAuthorizationRequests,
+		RequireSignedRequestObject:         app.RequireSignedRequestObject,
+		RequestObjectSigningAlg:            app.RequestObjectSigningAlg,
 		JWKSURI:                            app.JWKSURI,
 		TokenEndpointAuthSigningAlg:        app.TokenEndpointAuthSigningAlg,
 		LogoURI:                            app.LogoURI,
@@ -208,6 +215,8 @@ func modelToAppRegistration(m *AppRegistrationModel) *core.AppRegistration {
 		BackchannelLogoutSessionRequired:   m.BackchannelLogoutSessionRequired,
 		DPoPBoundAccessTokens:              m.DPoPBoundAccessTokens,
 		RequirePushedAuthorizationRequests: m.RequirePushedAuthorizationRequests,
+		RequireSignedRequestObject:         m.RequireSignedRequestObject,
+		RequestObjectSigningAlg:            m.RequestObjectSigningAlg,
 		JWKSURI:                            m.JWKSURI,
 		TokenEndpointAuthSigningAlg:        m.TokenEndpointAuthSigningAlg,
 		LogoURI:                            m.LogoURI,

@@ -128,6 +128,23 @@ type ASServerMetadata struct {
 	// See: https://openid.net/specs/oauth-v2-jarm.html#section-4
 	AuthorizationSigningAlgValuesSupported []string `json:"authorization_signing_alg_values_supported,omitempty"`
 
+	// RequestParameterSupported advertises that the AS accepts request
+	// objects in the `request` parameter (OIDC Discovery §3; absent means
+	// false). Set it when OneAuthConfig.JAR is on.
+	RequestParameterSupported *bool `json:"request_parameter_supported,omitempty"`
+
+	// RequestObjectSigningAlgValuesSupported lists the algorithms request
+	// objects may be signed with. Set it to
+	// OneAuth.RequestObjectSigningAlgs().
+	//
+	// See: https://www.rfc-editor.org/rfc/rfc9101#section-10.5
+	RequestObjectSigningAlgValuesSupported []string `json:"request_object_signing_alg_values_supported,omitempty"`
+
+	// RequireSignedRequestObject advertises that every authorization
+	// request must come as a request object (RFC 9101 §10.5). Set it from
+	// JARConfig.RequireSignedRequestObject.
+	RequireSignedRequestObject *bool `json:"require_signed_request_object,omitempty"`
+
 	// ACRValuesSupported lists the authentication context classes the AS
 	// can report in an ID token's `acr` (OIDC Discovery §3). Advertise
 	// only the values AuthorizeMountConfig.AuthContextFromRequest returns.

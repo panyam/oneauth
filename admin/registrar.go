@@ -313,6 +313,21 @@ func (h *AppRegistrar) validateAuthorizationResponseAlg(md *DCRRequest) error {
 	return fmt.Errorf("%w: authorization_signed_response_alg %q is not supported (authorization_signing_alg_values_supported)", ErrInvalidClientMetadata, alg)
 }
 
+// validateRequestObjectMetadata refuses request-object metadata the AS
+// can't honor: a request_object_signing_alg it doesn't verify (`none` and
+// HMAC included), or require_signed_request_object while request objects
+// are off, which would make every authorization request fail.
+func (h *AppRegistrar) validateRequestObjectMetadata(md *DCRRequest) error {
+	if md.RequireSignedRequestObject && len(h.RequestObjectSigningAlgs) == 0 {
+		return fmt.Errorf("%w: require_signed_request_object needs request objects, which this server doesn't accept (request_parameter_supported)", ErrInvalidClientMetadata)
+	}
+	alg := md.RequestObjectSigningAlg
+	if alg == "" || slices.Contains(h.RequestObjectSigningAlgs, alg) {
+		return nil
+	}
+	return fmt.Errorf("%w: request_object_signing_alg %q is not supported (request_object_signing_alg_values_supported)", ErrInvalidClientMetadata, alg)
+}
+
 // asymmetricJWSAlgs are the algorithms a private_key_jwt client may pin
 // with token_endpoint_auth_signing_alg (RFC 7518 §3.1). Wider than
 // utils.IsAsymmetricAlg, which covers only the algorithms oneauth stores
@@ -524,6 +539,13 @@ type AppRegistrar struct {
 	// is refused. Empty refuses every one, which is right when JARM is off.
 	AuthorizationSigningAlgs []string
 
+	// RequestObjectSigningAlgs are the algorithms the AS verifies request
+	// objects with (OneAuth.RequestObjectSigningAlgs). A registration
+	// asking for another request_object_signing_alg is refused. Empty
+	// refuses that and require_signed_request_object, which is right when
+	// request objects (OneAuthConfig.JAR) are off.
+	RequestObjectSigningAlgs []string
+
 	mu   sync.RWMutex
 	apps map[string]*core.AppRegistration
 }
@@ -605,6 +627,9 @@ func (h *AppRegistrar) Register(ctx context.Context, req *RegisterRequest) (*Reg
 	if err := h.validateAuthorizationResponseAlg(md); err != nil {
 		return nil, err
 	}
+	if err := h.validateRequestObjectMetadata(md); err != nil {
+		return nil, err
+	}
 	subjectType, sector, err := subjectSector(ctx, md, h.PairwiseSubjects, h.FetchSectorIdentifier)
 	if err != nil {
 		return nil, err
@@ -665,6 +690,8 @@ func (h *AppRegistrar) Register(ctx context.Context, req *RegisterRequest) (*Reg
 		BackchannelLogoutSessionRequired:   md.BackchannelLogoutSessionRequired,
 		DPoPBoundAccessTokens:              md.DPoPBoundAccessTokens,
 		RequirePushedAuthorizationRequests: md.RequirePushedAuthorizationRequests,
+		RequireSignedRequestObject:         md.RequireSignedRequestObject,
+		RequestObjectSigningAlg:            md.RequestObjectSigningAlg,
 		JWKSURI:                            md.JWKSURI,
 		TokenEndpointAuthSigningAlg:        md.TokenEndpointAuthSigningAlg,
 		LogoURI:                            md.LogoURI,
@@ -732,6 +759,8 @@ func (h *AppRegistrar) Register(ctx context.Context, req *RegisterRequest) (*Reg
 		BackchannelLogoutSessionRequired:   md.BackchannelLogoutSessionRequired,
 		DPoPBoundAccessTokens:              md.DPoPBoundAccessTokens,
 		RequirePushedAuthorizationRequests: md.RequirePushedAuthorizationRequests,
+		RequireSignedRequestObject:         md.RequireSignedRequestObject,
+		RequestObjectSigningAlg:            md.RequestObjectSigningAlg,
 		JWKSURI:                            md.JWKSURI,
 		TokenEndpointAuthSigningAlg:        md.TokenEndpointAuthSigningAlg,
 		LogoURI:                            md.LogoURI,
@@ -975,6 +1004,8 @@ func (h *AppRegistrar) GetRegistration(ctx context.Context, req *GetRegistration
 			BackchannelLogoutSessionRequired:   reg.BackchannelLogoutSessionRequired,
 			DPoPBoundAccessTokens:              reg.DPoPBoundAccessTokens,
 			RequirePushedAuthorizationRequests: reg.RequirePushedAuthorizationRequests,
+			RequireSignedRequestObject:         reg.RequireSignedRequestObject,
+			RequestObjectSigningAlg:            reg.RequestObjectSigningAlg,
 			JWKSURI:                            reg.JWKSURI,
 			TokenEndpointAuthSigningAlg:        reg.TokenEndpointAuthSigningAlg,
 			LogoURI:                            reg.LogoURI,
@@ -1069,6 +1100,9 @@ func (h *AppRegistrar) UpdateRegistration(ctx context.Context, req *UpdateRegist
 	if err := h.validateAuthorizationResponseAlg(md); err != nil {
 		return nil, err
 	}
+	if err := h.validateRequestObjectMetadata(md); err != nil {
+		return nil, err
+	}
 	if reg.SectorIdentifierURI != "" {
 		check := *md
 		check.SubjectType, check.SectorIdentifierURI = reg.SubjectType, reg.SectorIdentifierURI
@@ -1101,6 +1135,8 @@ func (h *AppRegistrar) UpdateRegistration(ctx context.Context, req *UpdateRegist
 	reg.BackchannelLogoutSessionRequired = md.BackchannelLogoutSessionRequired
 	reg.DPoPBoundAccessTokens = md.DPoPBoundAccessTokens
 	reg.RequirePushedAuthorizationRequests = md.RequirePushedAuthorizationRequests
+	reg.RequireSignedRequestObject = md.RequireSignedRequestObject
+	reg.RequestObjectSigningAlg = md.RequestObjectSigningAlg
 	if md.JWKSURI != "" {
 		reg.JWKSURI = md.JWKSURI
 	}
@@ -1132,6 +1168,8 @@ func (h *AppRegistrar) UpdateRegistration(ctx context.Context, req *UpdateRegist
 			BackchannelLogoutSessionRequired:   reg.BackchannelLogoutSessionRequired,
 			DPoPBoundAccessTokens:              reg.DPoPBoundAccessTokens,
 			RequirePushedAuthorizationRequests: reg.RequirePushedAuthorizationRequests,
+			RequireSignedRequestObject:         reg.RequireSignedRequestObject,
+			RequestObjectSigningAlg:            reg.RequestObjectSigningAlg,
 			JWKSURI:                            reg.JWKSURI,
 			TokenEndpointAuthSigningAlg:        reg.TokenEndpointAuthSigningAlg,
 			LogoURI:                            reg.LogoURI,
