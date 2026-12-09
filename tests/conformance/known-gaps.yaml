@@ -97,7 +97,9 @@
   expires: 2027-12-31
 
 - suite: oidf
-  plan: fapi2-security-profile-final-test-plan
+  plans:
+    - fapi2-security-profile-final-test-plan
+    - fapi2-message-signing-final-test-plan
   test: fapi2-security-profile-final-par-attempt-reuse-request_uri
   status: expected-review
   class: accepted
@@ -110,7 +112,9 @@
   expires: 2027-12-31
 
 - suite: oidf
-  plan: fapi2-security-profile-final-test-plan
+  plans:
+    - fapi2-security-profile-final-test-plan
+    - fapi2-message-signing-final-test-plan
   test: fapi2-security-profile-final-par-attempt-to-use-expired-request_uri
   status: expected-review
   class: accepted
@@ -123,7 +127,9 @@
   expires: 2027-12-31
 
 - suite: oidf
-  plan: fapi2-security-profile-final-test-plan
+  plans:
+    - fapi2-security-profile-final-test-plan
+    - fapi2-message-signing-final-test-plan
   test: fapi2-security-profile-final-par-attempt-to-use-request_uri-for-different-client
   status: expected-review
   class: accepted
@@ -136,7 +142,9 @@
   expires: 2027-12-31
 
 - suite: oidf
-  plan: fapi2-security-profile-final-test-plan
+  plans:
+    - fapi2-security-profile-final-test-plan
+    - fapi2-message-signing-final-test-plan
   test: fapi2-security-profile-final-happy-flow
   status: expected-warning
   class: accepted
@@ -153,7 +161,9 @@
   expires: 2027-12-31
 
 - suite: oidf
-  plan: fapi2-security-profile-final-test-plan
+  plans:
+    - fapi2-security-profile-final-test-plan
+    - fapi2-message-signing-final-test-plan
   test: fapi2-security-profile-final-test-claims-parameter-identity-claims
   status: expected-warning
   class: accepted
@@ -165,692 +175,6 @@
     carries every requested claim the user has, but also oneauth's typ: ID
     marker claim, which the harness doesn't know. Issue 339 kept the
     marker, as for the happy-flow module.
-  expires: 2027-12-31
-
-# -----------------------------------------------------------------------------
-# FAPI 2.0 Message Signing plan (mission issue 592)
-# -----------------------------------------------------------------------------
-# Enforced by TestOIDF_FAPI2_MessageSigning through oidfplan.Judge;
-# `make exercise-fapi2-message-signing` prints the run. The plan signs every
-# authorization request (JAR) and asks for JARM responses, with the FAPI 2.0
-# plan's module names. The harness runs 66 of its 86 modules for this
-# variant. Issue 338 (JAR) removes these entries; the error-page review
-# above covers both plans.
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-discovery-end-point-verification
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    Discovery doesn't advertise request_object_signing_alg_values_supported
-    until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-happy-flow
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-user-rejects-authentication
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-request-object-with-multiple-aud-succeeds
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-authorization-request-without-state-success
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-authorization-request-without-nonce-success
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-authorization-request-with-64-char-nonce-success
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-other-scope-order-succeeds
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-test-claims-parameter-identity-claims
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-access-token-type-header-case-sensitivity
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-request-object-with-nbf-8-seconds-in-the-future-is-accepted
-  status: expected-warning
-  class: open
-  evidence: Invalid pushed authorization request endpoint response
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-check-dpop-proof-nbf-exp
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-dpopproof-with-iat-10seconds-before-succeeds
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-dpopproof-with-iat-10seconds-after-succeeds
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-token-endpoint-fails-with-mismatched-dpop-proof-jkt
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-token-endpoint-fails-with-mismatched-dpop-jkt
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-dpopproof-at-par-endpoint-binding-success
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-dpop-auth-code-binding-success
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-different-nonce-inside-and-outside-request-object
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-different-state-inside-and-outside-request-object
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-request-object-without-exp-fails
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    The module sends a bad request object and expects PAR to answer
-    invalid_request_object. oneauth refuses every request object with
-    another error until issue 338 validates them.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-request-object-without-nbf-fails
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    The module sends a bad request object and expects PAR to answer
-    invalid_request_object. oneauth refuses every request object with
-    another error until issue 338 validates them.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-state-only-outside-request-object-not-used
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-expired-request-object-fails
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    The module sends a bad request object and expects PAR to answer
-    invalid_request_object. oneauth refuses every request object with
-    another error until issue 338 validates them.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-request-object-with-bad-aud-fails
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    The module sends a bad request object and expects PAR to answer
-    invalid_request_object. oneauth refuses every request object with
-    another error until issue 338 validates them.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-request-object-with-exp-over-60-fails
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    The module sends a bad request object and expects PAR to answer
-    invalid_request_object. oneauth refuses every request object with
-    another error until issue 338 validates them.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-request-object-with-nbf-over-60-fails
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    The module sends a bad request object and expects PAR to answer
-    invalid_request_object. oneauth refuses every request object with
-    another error until issue 338 validates them.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-signed-request-object-with-RS256-fails
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    The module sends a bad request object and expects PAR to answer
-    invalid_request_object. oneauth refuses every request object with
-    another error until issue 338 validates them.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-request-object-signature-algorithm-is-not-none
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    The module sends a bad request object and expects PAR to answer
-    invalid_request_object. oneauth refuses every request object with
-    another error until issue 338 validates them.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-request-object-with-invalid-signature-fails
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    The module sends a bad request object and expects PAR to answer
-    invalid_request_object. oneauth refuses every request object with
-    another error until issue 338 validates them.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-unsigned-request-at-par-endpoint-fails
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    The Message Signing plan expects PAR to refuse a request that isn't a
-    signed request object. oneauth accepts plain PAR parameters until
-    issue 338 adds a way to require signed requests.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-client-id-in-token-endpoint
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-holder-of-key-required
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-authorization-code-is-bound-to-client
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-attempt-reuse-authorization-code-after-one-second
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-token-endpoint-fails-with-expired-auth-code
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-signed-client-assertion-with-RS256-fails
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-client-assertion-in-token-endpoint
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-client-assertion-with-exp-is-5-minutes-in-past-fails
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-client-assertion-with-wrong-aud-fails
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-client-assertion-with-no-sub-fails
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-invalid-client-assertions-fail
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-dpop-negative-tests
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-refresh-token
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-par-ensure-reused-request-uri-prior-to-auth-completion-succeeds
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-par-attempt-reuse-request_uri
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-par-attempt-to-use-expired-request_uri
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-par-attempt-to-use-request_uri-for-different-client
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-ensure-pkce-code-verifier-required
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-incorrect-pkce-code-verifier-rejected
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-par-authorization-request-containing-request_uri
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    The module sends a bad request object and expects PAR to answer
-    invalid_request_object. oneauth refuses every request object with
-    another error until issue 338 validates them.
-  expires: 2027-12-31
-
-- suite: oidf
-  plan: fapi2-message-signing-final-test-plan
-  test: fapi2-security-profile-final-par-without-duplicate-parameters
-  status: expected-fail
-  class: open
-  issue: 338
-  owner: panyam
-  reason: |
-    PAR answers the harness's signed request object with an error instead
-    of 201, since oneauth refuses the request parameter
-    (request_not_supported) until issue 338 adds JAR.
   expires: 2027-12-31
 
 # -----------------------------------------------------------------------------
@@ -918,11 +242,11 @@
   status: expected-review
   class: open
   evidence: request_not_supported
-  issue: 338
+  issue: 599
   owner: panyam
   reason: |
     The outer redirect_uri is unregistered and the registered one is inside
-    a request object, which oneauth doesn't read (JAR, issue 338). So it
+    a request object, which the OIDC exercise's server doesn't read with JAR off (issue 599). So it
     shows its request_not_supported error page instead of redirecting, and
     the harness asks for a screenshot of it.
   expires: 2027-12-31
@@ -1092,11 +416,11 @@
   status: expected-fail
   class: open
   evidence: request_object_signing_alg_values_supported
-  issue: 338
+  issue: 599
   owner: panyam
   reason: |
     oneauth doesn't support request objects, so discovery has no
-    request_object_signing_alg_values_supported. That's JAR, issue 338.
+    request_object_signing_alg_values_supported. The OIDC exercise runs with JAR off (issue 599).
   expires: 2027-12-31
 
 - suite: oidf
@@ -1111,11 +435,11 @@
   status: expected-fail
   class: open
   evidence: expected to succeed, but the server returned an error
-  issue: 338
+  issue: 599
   owner: panyam
   reason: |
     oneauth refuses request_uri with request_uri_not_supported. Request
-    objects by reference are JAR, issue 338.
+    objects by reference are issue 599.
   expires: 2027-12-31
 
 - suite: oidf
@@ -1153,12 +477,12 @@
   test: oidcc-unsigned-request-object-supported-correctly-or-rejected-as-unsupported
   status: expected-skip
   class: open
-  issue: 338
+  issue: 599
   owner: panyam
   reason: |
     oneauth refuses request objects with request_not_supported (OIDC Core
-    §6.1), and the harness reports that rejection as SKIPPED. Supporting
-    request objects is JAR, issue 338.
+    §6.1), and the harness reports that rejection as SKIPPED. The OIDC
+    exercise runs with JAR off (issue 599).
   expires: 2027-12-31
 
 - suite: oidf
@@ -1168,15 +492,15 @@
   test: oidcc-unsigned-request-object-supported-correctly-or-rejected-as-unsupported
   status: expected-fail
   class: open
-  issue: 338
+  issue: 599
   owner: panyam
   reason: |
     The harness puts response_mode=form_post and state only inside the
-    request object. oneauth doesn't read request objects, so it refuses
+    request object. The OIDC exercise's server runs with JAR off, so it refuses
     with request_not_supported in the response type's default mode, and
     the module fails CheckCallbackHttpMethodIsPost. The Basic OP and
-    Implicit OP plans report the same refusal as SKIPPED. Reading request
-    objects is JAR, issue 338.
+    Implicit OP plans report the same refusal as SKIPPED. Turning JAR on
+    there is issue 599.
   expires: 2027-12-31
 
 # MCP server-auth conformance (issue 495): the scenarios on
