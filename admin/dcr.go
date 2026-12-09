@@ -130,6 +130,15 @@ type DCRRequest struct {
 	// RFC 9126 §6: true asks the AS to refuse this client's authorization
 	// requests that don't come through PAR.
 	RequirePushedAuthorizationRequests bool `json:"require_pushed_authorization_requests,omitempty"`
+
+	// RFC 9101 §10.5: true asks the AS to refuse this client's
+	// authorization requests that don't come as a signed request object.
+	RequireSignedRequestObject bool `json:"require_signed_request_object,omitempty"`
+
+	// OIDC Registration §2: the one algorithm this client signs its
+	// request objects with. It must be one of
+	// AppRegistrar.RequestObjectSigningAlgs. Empty accepts any of them.
+	RequestObjectSigningAlg string `json:"request_object_signing_alg,omitempty"`
 }
 
 // DCRResponse is the RFC 7591 client registration response, extended with the
@@ -167,6 +176,15 @@ type DCRResponse struct {
 	// RFC 9126 §6: true asks the AS to refuse this client's authorization
 	// requests that don't come through PAR.
 	RequirePushedAuthorizationRequests bool `json:"require_pushed_authorization_requests,omitempty"`
+
+	// RFC 9101 §10.5: true asks the AS to refuse this client's
+	// authorization requests that don't come as a signed request object.
+	RequireSignedRequestObject bool `json:"require_signed_request_object,omitempty"`
+
+	// OIDC Registration §2: the one algorithm this client signs its
+	// request objects with. It must be one of
+	// AppRegistrar.RequestObjectSigningAlgs. Empty accepts any of them.
+	RequestObjectSigningAlg string `json:"request_object_signing_alg,omitempty"`
 
 	// OIDC Registration §2 metadata, echoed as stored (issue 507).
 	JWKSURI                        string   `json:"jwks_uri,omitempty"`

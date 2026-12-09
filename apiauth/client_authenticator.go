@@ -278,7 +278,7 @@ func (a *clientAuthenticator) authenticateAssertion(ctx context.Context, req *Au
 		return nil, fmt.Errorf("%w: client_id form param does not match assertion iss/sub", errInvalidClient)
 	}
 
-	verifyKey, alg, err := a.assertionKey(ctx, clientID, unverified.Header)
+	verifyKey, alg, err := a.clientVerifyKey(ctx, clientID, unverified.Header, tokenEndpointAuthSigningAlg)
 	if err != nil {
 		return nil, err
 	}
@@ -366,17 +366,26 @@ func (a *clientAuthenticator) authenticateAssertion(ctx context.Context, req *Au
 	return &AuthenticateClientResponse{ClientID: clientID, Method: method}, nil
 }
 
-// assertionKey returns the key that verifies clientID's assertion and the
-// one algorithm it may use. A client registered with jwks_uri gets its key
-// from jwksAssertionKey. Any other client has one stored key, whose
+// tokenEndpointAuthSigningAlg is the algorithm app registered for its
+// client assertions, for clientVerifyKey.
+func tokenEndpointAuthSigningAlg(app *core.AppRegistration) string {
+	return app.TokenEndpointAuthSigningAlg
+}
+
+// clientVerifyKey returns the key that verifies a JWT clientID signed,
+// and the one algorithm it may use. It serves client assertions and
+// request objects (RFC 9101), which differ only in the algorithm the
+// client registered for each: registeredAlg picks it out of the
+// registration. A client registered with jwks_uri gets its key from
+// jwksClientKey. Any other client has one stored key, whose
 // registered algorithm is the only one allowed. Both HS* (client_secret_jwt)
 // and RS*/ES*/PS* (private_key_jwt) stored keys go through
 // utils.DecodeVerifyKey, which returns the raw HMAC bytes for symmetric
 // algs and the parsed public key for asymmetric ones.
-func (a *clientAuthenticator) assertionKey(ctx context.Context, clientID string, header map[string]any) (any, string, error) {
+func (a *clientAuthenticator) clientVerifyKey(ctx context.Context, clientID string, header map[string]any, registeredAlg func(*core.AppRegistration) string) (any, string, error) {
 	if a.appStore != nil {
 		if app, err := a.appStore.GetApp(ctx, &core.GetAppRequest{ClientID: clientID}); err == nil && app != nil && app.App != nil && (app.App.JWKSURI != "" || len(app.App.JWKS) > 0) {
-			return a.jwksAssertionKey(ctx, app.App, header)
+			return a.jwksClientKey(ctx, app.App, header, registeredAlg(app.App))
 		} else if errors.Is(err, ErrClientMetadataUnavailable) {
 			return nil, "", err
 		}
@@ -393,14 +402,14 @@ func (a *clientAuthenticator) assertionKey(ctx context.Context, clientID string,
 	return verifyKey, rec.Algorithm, nil
 }
 
-// jwksAssertionKey picks app's key from its jwks_uri by the assertion's
+// jwksClientKey picks app's key from its jwks_uri by the JWT's
 // kid (issue 507), refetching once when the kid is unknown so a rotated key
 // is found. A client ID metadata document client may carry its keys inline
 // instead (app.JWKS, issue 532), and those are used as they are. The algorithm is the header's, but only if the key's type can
-// verify it (algFitsKey) and it matches token_endpoint_auth_signing_alg
-// when the client registered one. So the header chooses among the
+// verify it (algFitsKey) and it matches registeredAlg, the
+// algorithm the client registered for this kind of JWT, when it isn't empty. So the header chooses among the
 // algorithms the client's key allows, never outside them.
-func (a *clientAuthenticator) jwksAssertionKey(ctx context.Context, app *core.AppRegistration, header map[string]any) (any, string, error) {
+func (a *clientAuthenticator) jwksClientKey(ctx context.Context, app *core.AppRegistration, header map[string]any, registeredAlg string) (any, string, error) {
 	kid, _ := header["kid"].(string)
 	alg, _ := header["alg"].(string)
 	var set *utils.JWKSet
@@ -426,8 +435,8 @@ func (a *clientAuthenticator) jwksAssertionKey(ctx context.Context, app *core.Ap
 	if !algFitsKey(alg, jwk) {
 		return nil, "", fmt.Errorf("%w: assertion alg %q can't be verified with the client's %s key", errInvalidClient, alg, jwk.Kty)
 	}
-	if app.TokenEndpointAuthSigningAlg != "" && alg != app.TokenEndpointAuthSigningAlg {
-		return nil, "", fmt.Errorf("%w: assertion alg %q is not the registered token_endpoint_auth_signing_alg", errInvalidClient, alg)
+	if registeredAlg != "" && alg != registeredAlg {
+		return nil, "", fmt.Errorf("%w: alg %q is not the algorithm the client registered (%s)", errInvalidClient, alg, registeredAlg)
 	}
 	pub, _, err := utils.JWKToPublicKey(jwk)
 	if err != nil {

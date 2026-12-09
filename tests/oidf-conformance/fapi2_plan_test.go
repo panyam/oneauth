@@ -32,7 +32,7 @@ import (
 func TestOIDF_FAPI2_SecurityProfile(t *testing.T) {
 	serverURL := envOr("OIDF_FAPI2_SERVER_URL", "https://localhost:8889")
 	skipIfHarnessOrServerNotReady(t, serverURL, "FAPI 2.0", "./scripts/exercise-oidf.sh fapi2 --go-test")
-	runFAPI2Plan(t, serverURL, envOr("OIDF_FAPI2_ISSUER", "https://host.docker.internal:8889"), "oneauth-fapi2", fapi2.Plan)
+	runFAPI2Plan(t, serverURL, envOr("OIDF_FAPI2_ISSUER", "https://host.docker.internal:8889"), "oneauth-fapi2", false, fapi2.Plan)
 }
 
 // TestOIDF_FAPI2_MessageSigning is the ratchet for the FAPI 2.0 Message
@@ -49,18 +49,19 @@ func TestOIDF_FAPI2_SecurityProfile(t *testing.T) {
 func TestOIDF_FAPI2_MessageSigning(t *testing.T) {
 	serverURL := envOr("OIDF_FAPI2MS_SERVER_URL", "https://localhost:8897")
 	skipIfHarnessOrServerNotReady(t, serverURL, "FAPI 2.0 Message Signing", "./scripts/exercise-oidf.sh fapi2ms --go-test")
-	runFAPI2Plan(t, serverURL, envOr("OIDF_FAPI2MS_ISSUER", "https://host.docker.internal:8897"), "oneauth-fapi2ms", fapi2.MessageSigningPlan)
+	runFAPI2Plan(t, serverURL, envOr("OIDF_FAPI2MS_ISSUER", "https://host.docker.internal:8897"), "oneauth-fapi2ms", true, fapi2.MessageSigningPlan)
 }
 
 // runFAPI2Plan registers the FAPI 2.0 user and clients with the server at
 // serverURL, runs the plan that plan builds, and fails on every module
 // oidfplan.Judge finds out of line with known-gaps.yaml.
-func runFAPI2Plan(t *testing.T, serverURL, issuerURL, alias string, plan func(fapi2.Setup) oidfplan.Plan) {
+func runFAPI2Plan(t *testing.T, serverURL, issuerURL, alias string, signedRequests bool, plan func(fapi2.Setup) oidfplan.Plan) {
 	t.Helper()
 	hc := &http.Client{Timeout: 30 * time.Second, Transport: probeTransport(t)}
 	s := fapi2.Setup{
 		Alias: alias, HarnessURL: harnessURL(), IssuerURL: issuerURL, Scope: "openid read",
-		User: oidfplan.User{Email: "fapi2-user@example.com", Password: "fapi2-exercise-password", Profile: oidfplan.StandardProfile()},
+		User:           oidfplan.User{Email: "fapi2-user@example.com", Password: "fapi2-exercise-password", Profile: oidfplan.StandardProfile()},
+		SignedRequests: signedRequests,
 	}
 	ctx := context.Background()
 	if err := fapi2.Prepare(ctx, hc, serverURL, &s); err != nil {

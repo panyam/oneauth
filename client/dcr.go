@@ -51,6 +51,16 @@ type ClientRegistrationRequest struct {
 	// client's authorization requests only through PAR (RFC 9126 §6).
 	RequirePushedAuthorizationRequests bool `json:"require_pushed_authorization_requests,omitempty"`
 
+	// RequireSignedRequestObject asks the AS to accept this client's
+	// authorization requests only as signed request objects (RFC 9101
+	// §10.5).
+	RequireSignedRequestObject bool `json:"require_signed_request_object,omitempty"`
+
+	// RequestObjectSigningAlg pins the algorithm this client signs its
+	// request objects with (OIDC Registration §2). It must be one of the
+	// AS's request_object_signing_alg_values_supported.
+	RequestObjectSigningAlg string `json:"request_object_signing_alg,omitempty"`
+
 	// AuthorizationSignedResponseAlg picks the algorithm the AS signs this
 	// client's JARM authorization responses with (JARM §3). It must be one
 	// of the AS's authorization_signing_alg_values_supported. Empty takes
@@ -119,6 +129,11 @@ type ClientRegistrationResponse struct {
 	// RequirePushedAuthorizationRequests is the AS's record of RFC 9126 §6
 	// require_pushed_authorization_requests for this client.
 	RequirePushedAuthorizationRequests bool `json:"require_pushed_authorization_requests,omitempty"`
+
+	// RequireSignedRequestObject and RequestObjectSigningAlg are the AS's
+	// record of the client's request-object metadata (RFC 9101 §10.5).
+	RequireSignedRequestObject bool   `json:"require_signed_request_object,omitempty"`
+	RequestObjectSigningAlg    string `json:"request_object_signing_alg,omitempty"`
 
 	// AuthorizationSignedResponseAlg is the AS's record of the JARM §3
 	// authorization_signed_response_alg for this client.

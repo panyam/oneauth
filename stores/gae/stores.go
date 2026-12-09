@@ -891,7 +891,7 @@ func (s *RefreshTokenStore) CreateRefreshToken(ctx context.Context, req *core.Cr
 		OIDC:            oidcGrantBytes(req.OIDC),
 		Resources:       req.Resources,
 		CreatedAt:       now,
-		ExpiresAt:       now.Add(core.TokenExpiryRefreshToken),
+		ExpiresAt:       now.Add(req.RefreshTokenLifetime()),
 		LastUsedAt:      now,
 		Revoked:         false,
 	}
@@ -913,7 +913,7 @@ func (s *RefreshTokenStore) CreateRefreshToken(ctx context.Context, req *core.Cr
 		OIDC:         req.OIDC,
 		Resources:    req.Resources,
 		CreatedAt:    now,
-		ExpiresAt:    now.Add(core.TokenExpiryRefreshToken),
+		ExpiresAt:    now.Add(req.RefreshTokenLifetime()),
 		LastUsedAt:   now,
 		Revoked:      false,
 	}}, nil

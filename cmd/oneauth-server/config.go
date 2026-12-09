@@ -80,6 +80,10 @@ type CodeFlowConfig struct {
 	// response_mode=jwt (issue 411).
 	JARM JARMServerConfig `yaml:"jarm"`
 
+	// JAR accepts authorization requests sent as signed request objects
+	// (issue 338).
+	JAR JARServerConfig `yaml:"jar"`
+
 	// Consent remembers each user's approvals on the same store backend as
 	// the codes, so a request an earlier approval covers skips the
 	// consent screen. OpenID Connect's prompt=none needs it to succeed.
@@ -164,6 +168,22 @@ type JARMServerConfig struct {
 	// Expiry is each response's exp. Zero uses
 	// apiauth.DefaultAuthorizationResponseExpiry (60s).
 	Expiry time.Duration `yaml:"expiry"`
+}
+
+// JARServerConfig turns on JWT-secured authorization requests (RFC 9101):
+// a client may send its authorization request as a JWT in the request
+// parameter, signed with the key it registered for private_key_jwt.
+//
+// See: https://www.rfc-editor.org/rfc/rfc9101
+type JARServerConfig struct {
+	// Enabled accepts request objects at PAR and /authorize, and lets
+	// clients register require_signed_request_object and
+	// request_object_signing_alg.
+	Enabled bool `yaml:"enabled"`
+
+	// RequireSignedRequestObject refuses every authorization request that
+	// isn't a request object, and advertises require_signed_request_object.
+	RequireSignedRequestObject bool `yaml:"require_signed_request_object"`
 }
 
 type PARConfig struct {

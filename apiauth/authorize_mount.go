@@ -200,6 +200,7 @@ func MountAuthorize(mux *http.ServeMux, cfg AuthorizeMountConfig) {
 		PushedStore:           cfg.PushedStore,
 		RequirePushedRequests: cfg.RequirePushedRequests,
 		ResponseSigner:        cfg.OneAuth.AuthorizationResponseSigner,
+		RequestObjects:        cfg.OneAuth.RequestObjects,
 	}
 	if cfg.OneAuth.AllowImplicit && cfg.OneAuth.IDTokenIssuer != nil {
 		authzHandler.Implicit = &ImplicitTokens{Issuer: cfg.OneAuth.Issuer, IDTokens: cfg.OneAuth.IDTokenIssuer}

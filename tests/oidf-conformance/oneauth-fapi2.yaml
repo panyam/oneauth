@@ -59,6 +59,11 @@ code_flow:
   # variant. Only a client that asks with response_mode=jwt gets one.
   jarm:
     enabled: true
+  # Signed request objects (RFC 9101), for the Message Signing plan's
+  # signed_non_repudiation variant. That plan's clients register
+  # require_signed_request_object, so only they are held to it.
+  jar:
+    enabled: true
 
 # The exercise user signs up with these standard OIDC profile claims
 # (oidfplan.StandardProfile), so the modules that ask for claims find them.

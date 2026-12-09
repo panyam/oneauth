@@ -173,6 +173,7 @@ func buildServer(cfg *Config) (handler http.Handler, cleanup func(), err error) 
 	registrar.PairwiseSubjects = cfg.CodeFlow.OIDC && cfg.CodeFlow.PairwiseSalt != ""
 	registrar.UserinfoSigningAlgs = userinfoSigningAlgs(cfg)
 	registrar.AuthorizationSigningAlgs = jarmSigningAlgs(cfg)
+	registrar.RequestObjectSigningAlgs = apiauth.RequestObjectSigningAlgsFor(jarConfig(cfg), cfg.FAPI2)
 	registrar.AllowImplicit = cfg.CodeFlow.Enabled && cfg.CodeFlow.Implicit
 	if cfg.AdminAuth.AllowPrivateClientHosts {
 		log.Printf("WARNING: admin_auth.allow_private_client_hosts is on. Clients can make this server fetch from private addresses; use it only for test harnesses.")
@@ -353,6 +354,7 @@ func buildServer(cfg *Config) (handler http.Handler, cleanup func(), err error) 
 	if cfg.CodeFlow.Enabled && cfg.CodeFlow.JARM.Enabled {
 		oaCfg.JARM = &apiauth.JARMConfig{Expiry: cfg.CodeFlow.JARM.Expiry}
 	}
+	oaCfg.JAR = jarConfig(cfg)
 
 	oa := apiauth.NewOneAuth(oaCfg)
 	// ROPC is opt-in post-#294. The reference server wires the granter

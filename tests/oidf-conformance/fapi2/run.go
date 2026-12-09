@@ -19,7 +19,11 @@ func Prepare(ctx context.Context, hc *http.Client, serverURL string, s *Setup) e
 		if err != nil {
 			return err
 		}
-		id, _, err := oidfplan.Register(ctx, hc, serverURL, RegistrationRequest(key, ClientRedirectURI(s.HarnessURL, s.Alias, i), s.Scope))
+		reg := RegistrationRequest(key, ClientRedirectURI(s.HarnessURL, s.Alias, i), s.Scope)
+		if s.SignedRequests {
+			reg["require_signed_request_object"] = true
+		}
+		id, _, err := oidfplan.Register(ctx, hc, serverURL, reg)
 		if err != nil {
 			return fmt.Errorf("register client %d: %w", i+1, err)
 		}

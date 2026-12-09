@@ -26,6 +26,9 @@ type deviceCodeGranter struct {
 	// allowedResources is OneAuthConfig.AllowedResources, for a token
 	// request naming resources the authorization didn't carry.
 	allowedResources []string
+
+	// refreshExpiry is OneAuthConfig.RefreshExpiry.
+	refreshExpiry time.Duration
 }
 
 // NewDeviceCodeGranter constructs a DeviceCodeGranter. Store and
@@ -152,6 +155,7 @@ func (r *deviceCodeGranter) DeviceCodeGrant(ctx context.Context, req *DeviceCode
 			Scopes:       auth.Scopes,
 			Resources:    audience,
 			Confirmation: refreshConfirmation(authedID, req.Confirmation),
+			Expiry:       r.refreshExpiry,
 		})
 		if rtErr == nil && createResp != nil && createResp.Token != nil {
 			pair.RefreshToken = createResp.Token.Token

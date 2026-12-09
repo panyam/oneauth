@@ -2,6 +2,7 @@ package apiauth
 
 import (
 	"strconv"
+	"strings"
 	"time"
 
 	"go.opentelemetry.io/otel/trace"
@@ -48,6 +49,9 @@ type OneAuth struct {
 	KeyStore     keys.KeyStorage
 	Blacklist    core.TokenBlacklist
 	RefreshStore core.RefreshTokenStore
+	// RefreshExpiry is OneAuthConfig.RefreshExpiry, read by the token
+	// endpoint's password grant.
+	RefreshExpiry time.Duration
 
 	// Stores backing the new grant flows. Exposed on OneAuth so
 	// transport bindings (DeviceVerificationHandler, the consent
@@ -111,6 +115,10 @@ type OneAuth struct {
 	// when OneAuthConfig.JARM is.
 	AuthorizationResponseSigner AuthorizationResponseSigner
 
+	// RequestObjects verifies RFC 9101 request objects at PAR and
+	// /authorize. Nil when OneAuthConfig.JAR is.
+	RequestObjects *RequestObjectVerifier
+
 	// Hooks — lifecycle callbacks grouped by concern.
 	Hooks Hooks
 }
@@ -165,6 +173,12 @@ type OneAuthConfig struct {
 	Issuer       string        // JWT iss claim
 	Audience     string        // JWT aud claim (optional)
 	AccessExpiry time.Duration // default 15 minutes
+
+	// RefreshExpiry is how long a new refresh token lives, on every grant
+	// that issues one. Zero uses core.TokenExpiryRefreshToken (7 days).
+	// Rotation keeps the first token's expiry, so this bounds the whole
+	// family (RFC 9700 §4.14.2); it is how often a user signs in again.
+	RefreshExpiry time.Duration
 
 	// AudienceFunc, when non-nil, is consulted per token mint and per
 	// validation in addition to Audience. The returned string takes
@@ -376,6 +390,14 @@ type OneAuthConfig struct {
 	// See: https://openid.net/specs/oauth-v2-jarm.html
 	JARM *JARMConfig
 
+	// JAR, when non-nil, accepts authorization requests sent as signed
+	// request objects (RFC 9101) at PAR and /authorize, verified against
+	// the keys each client registered for private_key_jwt. Under FAPI2
+	// the FAPI 2.0 Message Signing rules apply too.
+	//
+	// See: https://www.rfc-editor.org/rfc/rfc9101
+	JAR *JARConfig
+
 	// OIDC, when non-nil, turns on OpenID Connect Core: the
 	// authorization-code grant returns an ID token whenever the granted
 	// scope includes "openid", and UserinfoHTTPHandler serves the user's
@@ -465,6 +487,23 @@ func NewOneAuth(cfg OneAuthConfig) *OneAuth {
 			if err != nil {
 				panic("apiauth: NewOneAuth: JARM: " + err.Error())
 			}
+		}
+	}
+
+	var requestObjects *RequestObjectVerifier
+	if cfg.JAR != nil {
+		requestObjects = NewRequestObjectVerifier(cfg.KeyStore, cfg.AppStore, cfg.ClientJWKSFetcher)
+		requestObjects.Issuer = cfg.Issuer
+		requestObjects.FAPI2 = cfg.FAPI2
+		requestObjects.RequireSignedRequestObject = cfg.JAR.RequireSignedRequestObject
+		requestObjects.SigningAlgs = RequestObjectSigningAlgsFor(cfg.JAR, cfg.FAPI2)
+		for _, alg := range requestObjects.SigningAlgs {
+			if alg == "none" || strings.HasPrefix(alg, "HS") {
+				panic("apiauth: NewOneAuth: JAR.SigningAlgs: " + alg + " is not allowed; a request object must carry the client's own signature")
+			}
+		}
+		if cfg.Issuer == "" {
+			panic("apiauth: NewOneAuth: JAR needs Issuer, which a request object's aud must name")
 		}
 	}
 
@@ -564,6 +603,7 @@ func NewOneAuth(cfg OneAuthConfig) *OneAuth {
 		g.IDTokens = idTokens
 		g.PKCEPolicy = cfg.PKCEPolicy
 		g.allowedResources = cfg.AllowedResources
+		g.refreshExpiry = cfg.RefreshExpiry
 		authCodeGranter = g
 	}
 	var deviceGranter DeviceCodeGranter
@@ -576,6 +616,7 @@ func NewOneAuth(cfg OneAuthConfig) *OneAuth {
 			cfg.RefreshStore,
 		).(*deviceCodeGranter)
 		g.allowedResources = cfg.AllowedResources
+		g.refreshExpiry = cfg.RefreshExpiry
 		deviceGranter = g
 	}
 	var jwtBearerGranter JwtBearerGranter
@@ -604,6 +645,7 @@ func NewOneAuth(cfg OneAuthConfig) *OneAuth {
 	oa := &OneAuth{
 		IssuerURL:                cfg.Issuer,
 		FAPI2:                    cfg.FAPI2,
+		RefreshExpiry:            cfg.RefreshExpiry,
 		Issuer:                   issuer,
 		Validator:                validator,
 		Introspector:             introspector,
@@ -633,6 +675,7 @@ func NewOneAuth(cfg OneAuthConfig) *OneAuth {
 		Hooks:                    cfg.Hooks,
 
 		AuthorizationResponseSigner: responseSigner,
+		RequestObjects:              requestObjects,
 	}
 	return oa
 }
@@ -645,6 +688,34 @@ func (oa *OneAuth) AuthorizationSigningAlgs() []string {
 		return nil
 	}
 	return oa.AuthorizationResponseSigner.AuthorizationSigningAlgs()
+}
+
+// RequestObjectSigningAlgsFor is the algorithms request objects may be
+// signed with under jar: its SigningAlgs, or else PS256, ES256 and EdDSA
+// under FAPI 2.0 and DefaultRequestObjectSigningAlgs otherwise. Nil jar
+// gives nil. A server that builds its AS metadata from its own config,
+// as cmd/oneauth-server does, advertises this.
+func RequestObjectSigningAlgsFor(jar *JARConfig, fapi2 bool) []string {
+	switch {
+	case jar == nil:
+		return nil
+	case len(jar.SigningAlgs) > 0:
+		return jar.SigningAlgs
+	case fapi2:
+		return fapi2AssertionAlgs
+	}
+	return DefaultRequestObjectSigningAlgs
+}
+
+// RequestObjectSigningAlgs lists the algorithms request objects may be
+// signed with, for request_object_signing_alg_values_supported in AS
+// metadata and for admin.AppRegistrar.RequestObjectSigningAlgs. It is nil
+// when OneAuthConfig.JAR is.
+func (oa *OneAuth) RequestObjectSigningAlgs() []string {
+	if oa.RequestObjects == nil {
+		return nil
+	}
+	return oa.RequestObjects.SigningAlgs
 }
 
 // UserinfoSigningAlgs lists the algorithms the userinfo endpoint signs
@@ -694,6 +765,7 @@ func (oa *OneAuth) RevocationHTTPHandler() *RevocationHandler {
 	return &RevocationHandler{
 		Revoker:           oa.Revoker,
 		Authenticator:     oa.Authenticator,
+		AppStore:          oa.AppStore,
 		AcceptedAudiences: oa.AcceptedAudiences,
 		TrustedProxies:    oa.TrustedProxies,
 	}

@@ -119,7 +119,16 @@ func (h *PARHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	payload := pushedPayload(r.PostForm)
+	pushed, errCode, errDescription := h.Authorization.RequestObjectParams(r.Context(), withClientID(r.PostForm, clientID))
+	if errCode != "" {
+		status := http.StatusBadRequest
+		if errCode == "server_error" {
+			status = http.StatusInternalServerError
+		}
+		h.writeError(w, &GrantError{Code: errCode, Description: errDescription, Status: status})
+		return
+	}
+	payload := pushedPayload(pushed)
 	payload.Set("client_id", clientID)
 
 	confirmation, gErr := h.resolveDPoPBinding(w, r, payload)
@@ -179,6 +188,17 @@ func (h *PARHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// withClientID is form with client_id set to the authenticated client's,
+// which a client authenticating by assertion may not have sent.
+func withClientID(form url.Values, clientID string) url.Values {
+	v := url.Values{}
+	for name, values := range form {
+		v[name] = values
+	}
+	v.Set("client_id", clientID)
+	return v
+}
+
 // authenticate resolves the client behind the push.
 //
 // A confidential client must prove itself, the same as at the token
@@ -200,6 +220,23 @@ func (h *PARHandler) authenticate(r *http.Request) (string, *GrantError) {
 	lookupID := creds.ClientID
 	if lookupID == "" {
 		lookupID = formClientID
+	}
+	if lookupID == "" && creds.ClientAssertion != "" && h.Authenticator != nil {
+		// RFC 7521 §4.2: the assertion names the client, so client_id may
+		// be left out (RFC 9126 §2.1 allows it whenever the client
+		// authenticates). The verified assertion's client is the one bound.
+		resp, err := h.Authenticator.AuthenticateClient(r.Context(), &AuthenticateClientRequest{
+			ClientAssertionType: creds.ClientAssertionType,
+			ClientAssertion:     creds.ClientAssertion,
+			Audiences:           h.acceptedAudiences(r),
+		})
+		if ge := clientMetadataGrantError(err); ge != nil {
+			return "", ge
+		}
+		if err != nil || resp == nil || resp.ClientID == "" {
+			return "", invalidClient("client authentication failed")
+		}
+		return resp.ClientID, nil
 	}
 	if lookupID == "" {
 		return "", invalidRequest("client_id is required")

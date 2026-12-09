@@ -419,7 +419,7 @@ func (s *RefreshTokenStore) hashToken(token string) string {
 }
 
 // CreateRefreshToken mints a token that starts a new family at
-// generation 1 and expires after core.TokenExpiryRefreshToken. The raw
+// generation 1 and expires after req.RefreshTokenLifetime(). The raw
 // token is only in the returned record; the row holds its hash.
 func (s *RefreshTokenStore) CreateRefreshToken(ctx context.Context, req *core.CreateRefreshTokenRequest) (*core.CreateRefreshTokenResponse, error) {
 	token, err := core.GenerateSecureToken()
@@ -445,7 +445,7 @@ func (s *RefreshTokenStore) CreateRefreshToken(ctx context.Context, req *core.Cr
 		ConfirmationJKT: jktFromConfirmation(req.Confirmation),
 		OIDC:            req.OIDC,
 		Resources:       req.Resources,
-		ExpiresAt:       now.Add(core.TokenExpiryRefreshToken),
+		ExpiresAt:       now.Add(req.RefreshTokenLifetime()),
 		LastUsedAt:      now,
 		Revoked:         false,
 	}

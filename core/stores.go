@@ -32,6 +32,20 @@ type CreateRefreshTokenRequest struct {
 	// Resources are the RFC 8707 resources the grant was authorized for
 	// (RefreshToken.Resources).
 	Resources []string
+
+	// Expiry is how long the new token lives. Zero uses
+	// TokenExpiryRefreshToken. Rotation keeps the first token's expiry, so
+	// it bounds the whole family (OneAuthConfig.RefreshExpiry, issue 598).
+	Expiry time.Duration
+}
+
+// RefreshTokenLifetime is req.Expiry, or TokenExpiryRefreshToken when it
+// is zero. Every RefreshTokenStore stamps a new token's ExpiresAt with it.
+func (req *CreateRefreshTokenRequest) RefreshTokenLifetime() time.Duration {
+	if req.Expiry > 0 {
+		return req.Expiry
+	}
+	return TokenExpiryRefreshToken
 }
 
 // CreateRefreshTokenResponse carries the new token. Token.Token is the
@@ -173,7 +187,7 @@ type RefreshTokenStore interface {
 	// Returns ErrTokenReused if the old token was already revoked (theft detection),
 	// including when a concurrent call rotated it first: only one caller may
 	// get a new token. The new token keeps the old one's ExpiresAt, so a family
-	// lives at most TokenExpiryRefreshToken from its first issue however often
+	// lives at most its CreateRefreshTokenRequest.Expiry from its first issue however often
 	// it is refreshed (RFC 9700 §4.14.2).
 	RotateRefreshToken(ctx context.Context, req *RotateRefreshTokenRequest) (*RotateRefreshTokenResponse, error)
 

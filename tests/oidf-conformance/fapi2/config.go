@@ -44,6 +44,11 @@ type Setup struct {
 	Scope   string
 	Clients [2]RegisteredClient
 	User    oidfplan.User
+	// SignedRequests registers both clients with
+	// require_signed_request_object (RFC 9101 §10.5), as the Message
+	// Signing plan expects: its unsigned-request module wants PAR to
+	// refuse a plain push.
+	SignedRequests bool
 }
 
 // PlanVariant is FAPI 2.0 as oneauth implements it: private_key_jwt client

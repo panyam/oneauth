@@ -62,6 +62,19 @@ type AppRegistration struct {
 	// AuthorizationHandler.RequirePushedRequests.
 	RequirePushedAuthorizationRequests bool `json:"require_pushed_authorization_requests,omitempty"`
 
+	// RequireSignedRequestObject is the RFC 9101 §10.5 client metadata:
+	// when true, PAR and /authorize refuse this client's authorization
+	// requests that don't come as a signed request object (the request
+	// parameter). It takes effect only where request objects are on
+	// (OneAuthConfig.JAR), and DCR refuses it otherwise.
+	RequireSignedRequestObject bool `json:"require_signed_request_object,omitempty"`
+
+	// RequestObjectSigningAlg is the OIDC Registration §2
+	// request_object_signing_alg. When set, this client's request objects
+	// must use this algorithm. Empty accepts any algorithm the server
+	// allows for request objects that the client's key supports.
+	RequestObjectSigningAlg string `json:"request_object_signing_alg,omitempty"`
+
 	// JWKSURI is the RFC 7591 §2 jwks_uri: where a private_key_jwt client
 	// publishes its public keys. A client registered with it has no key in
 	// the KeyStore; client authentication fetches the set and picks the key

@@ -79,7 +79,8 @@ func main() {
 	case "fapi2", "fapi2ms":
 		s := fapi2.Setup{
 			Alias: *alias, HarnessURL: *harnessURL, IssuerURL: *issuerURL, Scope: "openid read",
-			User: oidfplan.User{Email: "fapi2-user@example.com", Password: "fapi2-exercise-password", Profile: oidfplan.StandardProfile()},
+			User:           oidfplan.User{Email: "fapi2-user@example.com", Password: "fapi2-exercise-password", Profile: oidfplan.StandardProfile()},
+			SignedRequests: *planFlag == "fapi2ms",
 		}
 		if err := fapi2.Prepare(ctx, hc, *serverURL, &s); err != nil {
 			log.Fatal(err)
