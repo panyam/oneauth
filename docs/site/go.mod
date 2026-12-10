@@ -2,7 +2,7 @@ module github.com/panyam/oneauth/docs/site
 
 go 1.26.9
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	github.com/panyam/s3gen v0.1.11

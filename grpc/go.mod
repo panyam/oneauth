@@ -2,7 +2,7 @@ module github.com/panyam/oneauth/grpc
 
 go 1.26.9
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	connectrpc.com/connect v1.21.1

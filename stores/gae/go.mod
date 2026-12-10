@@ -2,7 +2,7 @@ module github.com/panyam/oneauth/stores/gae
 
 go 1.26.9
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	cloud.google.com/go/datastore v1.21.0
