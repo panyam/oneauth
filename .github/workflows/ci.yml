@@ -20,7 +20,7 @@ permissions:
 jobs:
   # check-workflows, gofmt, the build, and the conformance tooling's own tests.
   lint:
-    if: vars.CI_MODE != 'local'
+    if: vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     steps:
       # Pin actions by SHA to prevent supply chain attacks (CVE-2025-30066)
@@ -36,7 +36,7 @@ jobs:
   # sub-modules are separate jobs, so all four run at once. Windows runs
   # without -race, since the race detector needs cgo there (issues 502 and 505).
   test-core:
-    if: vars.CI_MODE != 'local'
+    if: vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork
     name: test (${{ matrix.os }}, core)
     runs-on: ${{ matrix.os }}
     strategy:
@@ -60,7 +60,7 @@ jobs:
         run: make ci-test-core
 
   test-sub-modules:
-    if: vars.CI_MODE != 'local'
+    if: vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork
     name: test (${{ matrix.os }}, sub-modules)
     runs-on: ${{ matrix.os }}
     strategy:
@@ -84,7 +84,7 @@ jobs:
   # The GAE store tests against a Datastore emulator. The test jobs above
   # skip them without DATASTORE_PROJECT_ID.
   gae:
-    if: vars.CI_MODE != 'local'
+    if: vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
@@ -97,7 +97,7 @@ jobs:
 
   # govulncheck and staticcheck.
   security:
-    if: vars.CI_MODE != 'local'
+    if: vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
