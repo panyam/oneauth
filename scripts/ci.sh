@@ -19,6 +19,7 @@ log_dir=${LOCAL_CI_ARTIFACTS:-$(mktemp -d)}
 # and prints its result line. The command runs in this shell, so it can add to the totals.
 step() {
   local name=$1 details=$2 rc=0
+  echo "ci: $name start"
   shift 2
   echo "::group::$name"
   mkdir -p "$(dirname "$log_dir/$name.log")"
