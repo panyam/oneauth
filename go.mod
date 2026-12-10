@@ -2,7 +2,7 @@ module github.com/panyam/oneauth
 
 go 1.26.9
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	github.com/alexedwards/scs/v2 v2.8.0

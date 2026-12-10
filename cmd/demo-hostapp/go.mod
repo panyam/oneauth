@@ -2,7 +2,7 @@ module github.com/panyam/oneauth/cmd/demo-hostapp
 
 go 1.26.9
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	github.com/golang-jwt/jwt/v5 v5.2.2
