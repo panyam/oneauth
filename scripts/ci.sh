@@ -12,13 +12,19 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 
 failed=0 passed_tests=0 skipped_tests=0 notes=()
+# Each step's output also goes to <step>.log here. local-ci-serve links those logs.
+log_dir=${LOCAL_CI_ARTIFACTS:-$(mktemp -d)}
 
-# step <name> <details> <command...>: runs the command and prints its result line.
+# step <name> <details> <command...>: runs the command, keeps its output in <name>.log, prints it,
+# and prints its result line. The command runs in this shell, so it can add to the totals.
 step() {
-  local name=$1 details=$2
+  local name=$1 details=$2 rc=0
   shift 2
   echo "::group::$name"
-  if "$@"; then
+  mkdir -p "$(dirname "$log_dir/$name.log")"
+  "$@" >"$log_dir/$name.log" 2>&1 || rc=$?
+  cat "$log_dir/$name.log"
+  if [ "$rc" = 0 ]; then
     echo "::endgroup::"
     echo "ci: $name pass${details:+, $details}"
   else
