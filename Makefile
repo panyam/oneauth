@@ -1161,3 +1161,9 @@ audit: vulncheck secrets
 	setup-tools setup-hooks setup ball tallmods tidy tidy-all release dagbump-check verify-install wait-release testgh \
 	deps seccheck verify-submodule-deps \
 	cover cover-html cover-func cover-all
+
+# devci runs this after a green run on main, in a worktree detached at that commit. It tags
+# the next patch version without a GitHub release; `dagbump publish` makes the release later.
+# The flags are in dagbump's README, "Staged releases".
+tag-next:
+	go run github.com/panyam/devloop/cmd/dagbump@v0.8.1 release --next-patch --no-github-release --allow-lagging --branch $(LOCAL_CI_BRANCH)
