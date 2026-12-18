@@ -9,6 +9,8 @@ The app calling someone else's API, as itself or for one of its users. Each sour
 - **revoke.go** — `TokenRevoker`, `UserTokens.Revoke` (revoke at the provider, then delete; keeps the record on any failure), `GitHubRevoker` (`/token` or, with `RevokeGrant`, `/grant`; only 204 succeeds), `ErrNoRevoker`.
 - **secretref.go** — `SecretRef` (`env:NAME`, `file:PATH`, with PATH absolute for the host OS); a bare value is refused. Package doc.
 - **static.go** — `Static`: a fixed secret from a `SecretRef`, read on every call.
+- **accesstoken.go** — `AccessTokenSource`: any source as `Token() (string, error)`, for `client.TokenSource` and mcpkit's `core.TokenSource`.
+- **entra/** — `entra.Source`: Microsoft Entra ID tokens for any resource, by client secret, certificate assertion, managed identity (IMDS or App Service) or workload identity's token file. Managed identity URLs come only from `Option`s. `entra/entratest` is a fake Entra (issue 613).
 - **githubtest/** — fake GitHub: checks App JWTs, issues installation tokens and single-use-refresh user tokens, revokes tokens and grants, and serves `/user` and `/installation/repositories` for live tokens.
 
 ## Dependencies

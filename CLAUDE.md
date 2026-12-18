@@ -15,7 +15,7 @@ Each package has a `SUMMARY.md`. Subsystem gotchas live in a `CLAUDE.md` beside 
 | `localauth/` / `httpauth/` | Signup/login/reset; middleware, CSRF, sessions | [localauth](localauth/CLAUDE.md), [httpauth](httpauth/CLAUDE.md) |
 | `client/` | SDK (`AuthClient`, browser login, discovery) | [client/CLAUDE.md](client/CLAUDE.md) |
 | `oauth2/` | GitHub/Google sign-in; `oauth2/oidc` signs in through any OIDC issuer (own go.mod; only `oidc` imports root) | |
-| `outbound/` | Token sources for third-party APIs (GitHub App, stored user tokens, static secrets) | [outbound/CLAUDE.md](outbound/CLAUDE.md) |
+| `outbound/` | Token sources for third-party APIs (GitHub App, stored user tokens, static secrets, Entra ID) | [outbound/CLAUDE.md](outbound/CLAUDE.md) |
 | `stores/` | FS, GORM, GAE backends | [stores/CLAUDE.md](stores/CLAUDE.md) |
 | `*test/` | Shared contract suites; every backend runs `RunAll(t, factory)` | |
 | `sshkeys/` | Ed25519 SSH keypairs (own go.mod) | |
