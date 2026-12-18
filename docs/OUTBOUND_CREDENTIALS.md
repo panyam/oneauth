@@ -4,7 +4,7 @@ Picture an app that mounts a person's private GitHub repo and reads it every few
 
 Issue #467 tracks this work. The first consumer is goapplib's connections design (panyam/goapplib#153), which keeps the connection record and decides which mounts use which credential. oneauth supplies the credentials.
 
-## The three sources
+## The sources
 
 Each source is an `oauth2.TokenSource`. `oauth2.NewClient(ctx, src)` turns one into an `*http.Client`, and SDKs that take a client or a token source use it directly.
 
@@ -13,6 +13,7 @@ Each source is an `oauth2.TokenSource`. `oauth2.NewClient(ctx, src)` turns one i
 | `GitHubAppInstallation` | The app acting as a GitHub App installation (server scope) | 1 hour, cached | The App's private key, loaded by the caller |
 | `StoredUserToken` | The app acting for one person who connected their account | 8 hours, refreshed | Sealed in a `UserTokenStore` |
 | `Static` | A personal access token or other fixed secret | No expiry | An env var or a mounted file, named by a `SecretRef` |
+| `entra.Source` | The app or its host identity calling an API that trusts Microsoft Entra ID | About an hour, cached | A client secret or certificate the caller loads, the host's managed identity, or a workload identity's token file |
 
 ### GitHub App installation tokens
 
@@ -118,6 +119,21 @@ A `SecretRef` names where a secret lives and never holds it:
 
 `ParseSecretRef` refuses anything else, including a bare value. A token pasted into config fails at startup, and the error doesn't repeat it. `NewStatic` also resolves the reference once, so a missing secret fails at startup rather than on the first API call. Cloud secret managers are a later addition; their reference will be another prefix.
 
+### Microsoft Entra ID tokens
+
+Say a service on AKS calls the Databricks Unity AI Gateway, or a Blob container, as its workload identity. `outbound/entra` gets the token (issue 613). `entra.New(Config, ...Option)` builds a `Source` for one of four kinds:
+
+- `ClientSecret` sends an app registration's secret.
+- `Certificate` signs an RS256 client assertion, and puts the certificate's SHA-1 thumbprint in the `x5t` header.
+- `ManagedIdentity` asks IMDS, or an App Service identity endpoint with its secret header, for the host's identity.
+- `WorkloadIdentity` sends the service account token from a `file:` reference, read on each fetch, since the cluster rotates it.
+
+`Config.Resource` is the API, such as `entra.GraphResource` or `entra.DatabricksResource`, and the request asks for its `/.default` scope. `ForResource` gives the same sign-in a second resource, with its own cache. The source caches the token and fetches again within `DefaultRefreshBefore` of expiry, and concurrent callers share one fetch.
+
+A `Config` may come from a stored record. So the managed identity and identity endpoint URLs come only from `Option`s, and `New` refuses a managed identity `Config` with an authority. It also refuses a plain-http authority on any host but loopback, since the request sends the secret or assertion. `entratest` is a fake Entra that checks secrets, assertions and federated tokens as Entra does.
+
+`outbound.AccessTokenSource` wraps any source for a caller that wants `Token() (string, error)`, such as mcpkit's `client.WithTokenSource`.
+
 ## Encryption at rest
 
 `keys.Sealer` holds the AES-256-GCM code that used to be private to `EncryptedKeyStorage`. Both key stores and `UserTokens` now use it.
@@ -180,6 +196,7 @@ The live runs corrected the fake in three places, each now pinned by a unit test
 | Installation token | Memory (the cache), outgoing requests | Any store, logs |
 | User access and refresh tokens | Memory, a sealed `UserTokenStore` record, outgoing requests | Plaintext in any store, `accounts.Channel`, logs, errors (`ErrReconnect` names the error code, never the token) |
 | PAT | Its env var or file, memory, outgoing requests | Config (a `SecretRef` names it instead), errors (`ErrSecretMissing` names the reference) |
+| Entra client secret, certificate key, federated token | Memory, the token request to Entra | Errors (an Entra refusal keeps only the first line of its description), logs |
 
 Some limits:
 
