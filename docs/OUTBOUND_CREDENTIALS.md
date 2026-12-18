@@ -205,6 +205,16 @@ Some limits:
 - The per-subject lock covers one process. A replica that refreshes while another revokes can't write its token back, since an update to a deleted record is a conflict, and it answers `ErrUserTokenNotFound`. The token it got from GitHub is never stored or handed out. After a `/token` revoke that token is still live at GitHub until it expires, though. A `/grant` revoke kills it too, so use `RevokeGrant` when that matters.
 - `oauth2.Token` values are in memory unencrypted while in use, like any credential an HTTP client sends.
 
+## Where vendor code goes
+
+Say an app needs a token for Databricks. Databricks accepts Microsoft Entra ID tokens. The app shouldn't have to depend on goapplib's storage module, with its Azure Blob and Graph drivers, just to get that token. So oneauth holds vendor-specific code that gets or checks a credential, and no other vendor code.
+
+- **Here.** Getting a token or credential from a vendor's identity service, refreshing it, and revoking it. GitHub App installation tokens, Entra ID tokens and GitHub revocation follow this rule, and so do the Google and GitHub sign-in providers in `oauth2/`.
+- **A sub-module.** Some sources need a vendor's SDK, such as AWS request signing. Each of those goes in its own module, as `stores/gorm` and `stores/gae` do. The top-level module keeps its short dependency list.
+- **Not here.** Calling the vendor's own API, such as listing a bucket, reading a Graph drive or checking that a repo is readable. goapplib, the app framework, keeps connection records, sealing and grants. That code uses a credential, and getting the credential is oneauth's part.
+
+A vendor source moves here when a second consumer needs it. goapplib's remaining candidates are in issue 615.
+
 ## Later
 
 - **S3 and GCS.** The server's own cloud identity as a source, and a `SecretRef` prefix for cloud secret managers. They likely want a sub-module, since the cloud SDKs are heavy. Nothing needs them yet, and goapplib's storage mounts are the expected first consumer.
