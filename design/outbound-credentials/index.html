@@ -193,7 +193,7 @@
 <h1 id="outbound-credentials">Outbound credentials <a class="anchor" href="#outbound-credentials">¶</a></h1>
 <p>Picture an app that mounts a person&rsquo;s private GitHub repo and reads it every few minutes, long after the person closed the tab. The app needs a GitHub credential that is still valid with nobody present. The rest of oneauth signs people in to the app. The <code>outbound</code> package covers the other direction: the app calling someone else&rsquo;s API, as itself or for one of its users.</p>
 <p>Issue #467 tracks this work. The first consumer is goapplib&rsquo;s connections design (panyam/goapplib#153), which keeps the connection record and decides which mounts use which credential. oneauth supplies the credentials.</p>
-<h2 id="the-three-sources">The three sources <a class="anchor" href="#the-three-sources">¶</a></h2>
+<h2 id="the-sources">The sources <a class="anchor" href="#the-sources">¶</a></h2>
 <p>Each source is an <code>oauth2.TokenSource</code>. <code>oauth2.NewClient(ctx, src)</code> turns one into an <code>*http.Client</code>, and SDKs that take a client or a token source use it directly.</p>
 <table>
 <thead>
@@ -222,6 +222,12 @@
 <td>A personal access token or other fixed secret</td>
 <td>No expiry</td>
 <td>An env var or a mounted file, named by a <code>SecretRef</code></td>
+</tr>
+<tr>
+<td><code>entra.Source</code></td>
+<td>The app or its host identity calling an API that trusts Microsoft Entra ID</td>
+<td>About an hour, cached</td>
+<td>A client secret or certificate the caller loads, the host&rsquo;s managed identity, or a workload identity&rsquo;s token file</td>
 </tr>
 </tbody>
 </table>
@@ -326,6 +332,17 @@
 <li><code>file:PATH</code> reads the file. The path must be absolute for the host OS: <code>/run/secrets/pat</code>, or <code>C:\secrets\pat</code> on Windows. A path starting with <code>/</code> is accepted everywhere.</li>
 </ul>
 <p><code>ParseSecretRef</code> refuses anything else, including a bare value. A token pasted into config fails at startup, and the error doesn&rsquo;t repeat it. <code>NewStatic</code> also resolves the reference once, so a missing secret fails at startup rather than on the first API call. Cloud secret managers are a later addition; their reference will be another prefix.</p>
+<h3 id="microsoft-entra-id-tokens">Microsoft Entra ID tokens <a class="anchor" href="#microsoft-entra-id-tokens">¶</a></h3>
+<p>Say a service on AKS calls the Databricks Unity AI Gateway, or a Blob container, as its workload identity. <code>outbound/entra</code> gets the token (issue 613). <code>entra.New(Config, ...Option)</code> builds a <code>Source</code> for one of four kinds:</p>
+<ul>
+<li><code>ClientSecret</code> sends an app registration&rsquo;s secret.</li>
+<li><code>Certificate</code> signs an RS256 client assertion, and puts the certificate&rsquo;s SHA-1 thumbprint in the <code>x5t</code> header.</li>
+<li><code>ManagedIdentity</code> asks IMDS, or an App Service identity endpoint with its secret header, for the host&rsquo;s identity.</li>
+<li><code>WorkloadIdentity</code> sends the service account token from a <code>file:</code> reference, read on each fetch, since the cluster rotates it.</li>
+</ul>
+<p><code>Config.Resource</code> is the API, such as <code>entra.GraphResource</code> or <code>entra.DatabricksResource</code>, and the request asks for its <code>/.default</code> scope. <code>ForResource</code> gives the same sign-in a second resource, with its own cache. The source caches the token and fetches again within <code>DefaultRefreshBefore</code> of expiry, and concurrent callers share one fetch.</p>
+<p>A <code>Config</code> may come from a stored record. So the managed identity and identity endpoint URLs come only from <code>Option</code>s, and <code>New</code> refuses a managed identity <code>Config</code> with an authority. It also refuses a plain-http authority on any host but loopback, since the request sends the secret or assertion. <code>entratest</code> is a fake Entra that checks secrets, assertions and federated tokens as Entra does.</p>
+<p><code>outbound.AccessTokenSource</code> wraps any source for a caller that wants <code>Token() (string, error)</code>, such as mcpkit&rsquo;s <code>client.WithTokenSource</code>.</p>
 <h2 id="encryption-at-rest">Encryption at rest <a class="anchor" href="#encryption-at-rest">¶</a></h2>
 <p><code>keys.Sealer</code> holds the AES-256-GCM code that used to be private to <code>EncryptedKeyStorage</code>. Both key stores and <code>UserTokens</code> now use it.</p>
 <ul>
@@ -407,6 +424,11 @@
 <td>Its env var or file, memory, outgoing requests</td>
 <td>Config (a <code>SecretRef</code> names it instead), errors (<code>ErrSecretMissing</code> names the reference)</td>
 </tr>
+<tr>
+<td>Entra client secret, certificate key, federated token</td>
+<td>Memory, the token request to Entra</td>
+<td>Errors (an Entra refusal keeps only the first line of its description), logs</td>
+</tr>
 </tbody>
 </table>
 <p>Some limits:</p>
@@ -416,6 +438,14 @@
 <li>The per-subject lock covers one process. A replica that refreshes while another revokes can&rsquo;t write its token back, since an update to a deleted record is a conflict, and it answers <code>ErrUserTokenNotFound</code>. The token it got from GitHub is never stored or handed out. After a <code>/token</code> revoke that token is still live at GitHub until it expires, though. A <code>/grant</code> revoke kills it too, so use <code>RevokeGrant</code> when that matters.</li>
 <li><code>oauth2.Token</code> values are in memory unencrypted while in use, like any credential an HTTP client sends.</li>
 </ul>
+<h2 id="where-vendor-code-goes">Where vendor code goes <a class="anchor" href="#where-vendor-code-goes">¶</a></h2>
+<p>Say an app needs a token for Databricks. Databricks accepts Microsoft Entra ID tokens. The app shouldn&rsquo;t have to depend on goapplib&rsquo;s storage module, with its Azure Blob and Graph drivers, just to get that token. So oneauth holds vendor-specific code that gets or checks a credential, and no other vendor code.</p>
+<ul>
+<li><strong>Here.</strong> Getting a token or credential from a vendor&rsquo;s identity service, refreshing it, and revoking it. GitHub App installation tokens, Entra ID tokens and GitHub revocation follow this rule, and so do the Google and GitHub sign-in providers in <code>oauth2/</code>.</li>
+<li><strong>A sub-module.</strong> Some sources need a vendor&rsquo;s SDK, such as AWS request signing. Each of those goes in its own module, as <code>stores/gorm</code> and <code>stores/gae</code> do. The top-level module keeps its short dependency list.</li>
+<li><strong>Not here.</strong> Calling the vendor&rsquo;s own API, such as listing a bucket, reading a Graph drive or checking that a repo is readable. goapplib, the app framework, keeps connection records, sealing and grants. That code uses a credential, and getting the credential is oneauth&rsquo;s part.</li>
+</ul>
+<p>A vendor source moves here when a second consumer needs it. goapplib&rsquo;s remaining candidates are in issue 615.</p>
 <h2 id="later">Later <a class="anchor" href="#later">¶</a></h2>
 <ul>
 <li><strong>S3 and GCS.</strong> The server&rsquo;s own cloud identity as a source, and a <code>SecretRef</code> prefix for cloud secret managers. They likely want a sub-module, since the cloud SDKs are heavy. Nothing needs them yet, and goapplib&rsquo;s storage mounts are the expected first consumer.</li>

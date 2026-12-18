@@ -401,8 +401,16 @@
 </span></span><span style="display:flex;"><span>    customClaims <span style="color:#000;font-weight:bold">map</span>[<span style="color:#458;font-weight:bold">string</span>]any,
 </span></span><span style="display:flex;"><span>    scopes []<span style="color:#458;font-weight:bold">string</span>,
 </span></span><span style="display:flex;"><span>    authzDetails []core.AuthorizationDetail,
+</span></span><span style="display:flex;"><span>    opts <span style="color:#000;font-weight:bold">...</span>MintOption,
 </span></span><span style="display:flex;"><span>) (<span style="color:#458;font-weight:bold">string</span>, <span style="color:#458;font-weight:bold">error</span>)
 </span></span></code></pre><p><code>customClaims</code> ride alongside the standard JWT claims (<code>sub</code>, <code>iss</code>, <code>aud</code>, <code>exp</code>, <code>iat</code>, <code>type</code>, <code>scopes</code>, <code>jti</code>, <code>client_id</code>, <code>authorization_details</code>). Any collision with that standard set is logged and dropped — the minter owns those keys.</p>
+<h3 id="issuer-and-audience">Issuer and audience <a class="anchor" href="#issuer-and-audience">¶</a></h3>
+<p>A token has no <code>iss</code> or <code>aud</code> unless you pass <code>WithIssuer</code> and <code>WithAudience</code>. An issuer or audience check rejects a token without the claim. <code>APIMiddleware</code> checks them when <code>JWTIssuer</code> or <code>JWTAudience</code> is set, and mcpkit&rsquo;s <code>JWTValidator</code> checks them when <code>Issuer</code> or <code>Audience</code> is set.</p>
+<pre tabindex="0" style="background-color:#fff;"><code><span style="display:flex;"><span>token, err <span style="color:#000;font-weight:bold">:=</span> admin.<span style="color:#900;font-weight:bold">MintResourceToken</span>(userID, <span style="color:#d14">&#34;copilot&#34;</span>, privKey, <span style="color:#000;font-weight:bold">nil</span>, []<span style="color:#458;font-weight:bold">string</span>{<span style="color:#d14">&#34;read&#34;</span>}, <span style="color:#000;font-weight:bold">nil</span>,
+</span></span><span style="display:flex;"><span>    admin.<span style="color:#900;font-weight:bold">WithIssuer</span>(<span style="color:#d14">&#34;https://app.example.com&#34;</span>),
+</span></span><span style="display:flex;"><span>    admin.<span style="color:#900;font-weight:bold">WithAudience</span>(<span style="color:#d14">&#34;https://app.example.com/mcp&#34;</span>),
+</span></span><span style="display:flex;"><span>)
+</span></span></code></pre><p><code>WithAudience</code> takes one or more audiences. One comes out as a JSON string and several as an array. Empty values leave the claim out.</p>
 <h3 id="example-app-side-token-minting">Example: App-Side Token Minting <a class="anchor" href="#example-app-side-token-minting">¶</a></h3>
 <pre tabindex="0" style="background-color:#fff;"><code><span style="display:flex;"><span><span style="color:#000;font-weight:bold">func</span> <span style="color:#900;font-weight:bold">mintTokenForUser</span>(w http.ResponseWriter, r <span style="color:#000;font-weight:bold">*</span>http.Request) {
 </span></span><span style="display:flex;"><span>    <span style="color:#998;font-style:italic">// 1. Get the authenticated user from your session
