@@ -27,5 +27,3 @@ require (
 	golang.org/x/term v0.46.0 // indirect
 	rsc.io/qr v0.2.0 // indirect
 )
-
-replace github.com/panyam/oneauth => ../..
