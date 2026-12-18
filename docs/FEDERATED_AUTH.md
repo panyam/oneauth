@@ -263,10 +263,24 @@ func MintResourceToken(
     customClaims map[string]any,
     scopes []string,
     authzDetails []core.AuthorizationDetail,
+    opts ...MintOption,
 ) (string, error)
 ```
 
 `customClaims` ride alongside the standard JWT claims (`sub`, `iss`, `aud`, `exp`, `iat`, `type`, `scopes`, `jti`, `client_id`, `authorization_details`). Any collision with that standard set is logged and dropped — the minter owns those keys.
+
+### Issuer and audience
+
+A token has no `iss` or `aud` unless you pass `WithIssuer` and `WithAudience`. An issuer or audience check rejects a token without the claim. `APIMiddleware` checks them when `JWTIssuer` or `JWTAudience` is set, and mcpkit's `JWTValidator` checks them when `Issuer` or `Audience` is set.
+
+```go
+token, err := admin.MintResourceToken(userID, "copilot", privKey, nil, []string{"read"}, nil,
+    admin.WithIssuer("https://app.example.com"),
+    admin.WithAudience("https://app.example.com/mcp"),
+)
+```
+
+`WithAudience` takes one or more audiences. One comes out as a JSON string and several as an array. Empty values leave the claim out.
 
 ### Example: App-Side Token Minting
 
