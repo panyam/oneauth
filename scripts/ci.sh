@@ -96,6 +96,7 @@ tooling_tests() {
 
 lint() {
   step check-workflows "workflows only run make ci-<group>" scripts/local-ci check-workflows
+  step check-binaries "no build artifacts are tracked" scripts/local-ci check-binaries
   step gofmt "every tracked Go file" make fmtcheck
   step build "root module" go build ./...
   step build-sub-modules "stores/gorm stores/gae saml grpc oauth2" build_submodules
