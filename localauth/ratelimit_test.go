@@ -88,7 +88,7 @@ func TestRateLimit_LocalAuth_BlocksAfterBurst(t *testing.T) {
 	defer cleanup()
 
 	// Allow 3 attempts, then block
-	auth.RateLimiter = core.NewInMemoryRateLimiter(0.1, 3) // very slow refill
+	auth.RateLimiter = core.NewInMemoryRateLimiter(0.001, 3) // no whole token refills during the test, however slow bcrypt is
 
 	// First 3 attempts should go through (wrong password → 401, not 429)
 	for i := 0; i < 3; i++ {
@@ -111,7 +111,7 @@ func TestRateLimit_Returns429WithRetryAfter(t *testing.T) {
 	auth, cleanup := setupRateLimitAuth(t)
 	defer cleanup()
 
-	auth.RateLimiter = core.NewInMemoryRateLimiter(0.1, 1) // 1 attempt then block
+	auth.RateLimiter = core.NewInMemoryRateLimiter(0.001, 1) // 1 attempt then block
 
 	// Exhaust the burst
 	postLogin(auth, "alice@example.com", "wrong")
@@ -132,7 +132,7 @@ func TestRateLimit_CorrectPasswordStillRateLimited(t *testing.T) {
 	auth, cleanup := setupRateLimitAuth(t)
 	defer cleanup()
 
-	auth.RateLimiter = core.NewInMemoryRateLimiter(0.1, 1)
+	auth.RateLimiter = core.NewInMemoryRateLimiter(0.001, 1)
 
 	// Exhaust burst with wrong password
 	postLogin(auth, "alice@example.com", "wrong")
