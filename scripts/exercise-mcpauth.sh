@@ -39,7 +39,7 @@ for tool in git node npx openssl; do
   command -v "$tool" >/dev/null || { echo "exercise-mcpauth: $tool is required" >&2; exit 2; }
 done
 
-ref=${MCPCONFORMANCE_REF:-e70624fc4bafb5427588af3704f403224b6d6782}
+ref=${MCPCONFORMANCE_REF:-f5a7b3f78f7e0f0e2c0254e4d464dec74cfb2a2e}
 conf=${MCPCONFORMANCE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/oneauth/mcpconformance}
 if [[ ! -d "$conf/.git" ]]; then
   git clone --quiet https://github.com/panyam/mcpconformance.git "$conf"
