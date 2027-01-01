@@ -73,6 +73,11 @@ type Tokens struct {
 	// the AS accepts as a jwt-bearer assertion or token-exchange subject
 	// token. Empty without Config.IdPKeyPath.
 	TokUpstreamAssertion string `json:"tok_upstream_assertion,omitempty"`
+	// ClientID and ClientSecret are the client Bootstrap registered. The
+	// token-exchange check authenticates with them, since the AS exchanges
+	// only for a confidential client (issue 619).
+	ClientID     string `json:"client_id"`
+	ClientSecret string `json:"client_secret"`
 }
 
 // Bootstrap registers a client with the AS through open DCR, mints the
@@ -83,7 +88,7 @@ func Bootstrap(ctx context.Context, hc *http.Client, cfg Config) (*Tokens, error
 	if err != nil {
 		return nil, err
 	}
-	t := &Tokens{MCPURL: cfg.MCPURL}
+	t := &Tokens{MCPURL: cfg.MCPURL, ClientID: clientID, ClientSecret: secret}
 	for _, x := range []struct {
 		dst   *string
 		scope string
@@ -206,7 +211,7 @@ func sign(header map[string]any, claims jwt.MapClaims, key crypto.Signer, alg st
 }
 
 func register(ctx context.Context, hc *http.Client, asURL string) (string, string, error) {
-	body := `{"client_name":"mcp-auth-conformance","grant_types":["client_credentials"],"scope":"read write admin"}`
+	body := `{"client_name":"mcp-auth-conformance","grant_types":["client_credentials","urn:ietf:params:oauth:grant-type:token-exchange"],"scope":"read write admin"}`
 	req, _ := http.NewRequestWithContext(ctx, http.MethodPost, asURL+"/apps/dcr", strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	var out struct {
