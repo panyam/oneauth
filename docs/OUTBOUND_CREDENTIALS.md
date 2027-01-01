@@ -147,7 +147,7 @@ Say a service on AKS calls the Databricks Unity AI Gateway, or a Blob container,
 
 A `Config` may come from a stored record. So the managed identity and identity endpoint URLs come only from `Option`s, and `New` refuses a managed identity `Config` with an authority. It also refuses a plain-http authority on any host but loopback, since the request sends the secret or assertion. `entratest` is a fake Entra that checks secrets, assertions and federated tokens as Entra does.
 
-`outbound.AccessTokenSource` wraps any source for a caller that wants `Token() (string, error)`, such as mcpkit's `client.WithTokenSource`.
+`outbound.AccessTokenSource` wraps any source for a caller that wants `Token() (string, error)`, such as mcpkit's `client.WithTokenSource`. Its `Invalidate` drops the source's cached token, so mcpkit's retry after a 401 gets a new one.
 
 ## Encryption at rest
 
