@@ -623,12 +623,7 @@ func (i *jwtIssuer) ClientCredentials(ctx context.Context, req *ClientCredential
 	if err != nil || resp == nil || resp.Record == nil {
 		return nil, fmt.Errorf("invalid_client: unknown client")
 	}
-	rec := resp.Record
-	storedKey, ok := rec.Key.([]byte)
-	if !ok {
-		return nil, fmt.Errorf("invalid_client: client does not support secret authentication")
-	}
-	if !constantTimeEqual(string(storedKey), req.ClientSecret) {
+	if !clientSecretMatches(resp.Record, req.ClientSecret) {
 		return nil, fmt.Errorf("invalid_client: invalid credentials")
 	}
 
