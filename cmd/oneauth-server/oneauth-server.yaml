@@ -44,6 +44,16 @@ user_stores:
 jwt:
   secret_key: "${JWT_SECRET_KEY}"
   issuer: "${JWT_ISSUER:-oneauth}"
+  # Servers this one issues tokens for (RFC 8707). A client names one with
+  # `resource`, or `audience` on a token exchange, and the token works only there.
+  # resources: ["https://desk.example/mcp"]
+
+# RFC 8693 token exchange (optional, off by default). An agent that signed a
+# user in gets a token for each server it calls, in place of sending the user's
+# own token around. It needs a confidential client.
+# token_exchange:
+#   own_tokens: true
+#   agents: []   # client_ids that may act for a user, recorded in `act`
 
 # How admin endpoints are protected.
 # Options: api-key, oidc (future), iap (future), none (dev only)

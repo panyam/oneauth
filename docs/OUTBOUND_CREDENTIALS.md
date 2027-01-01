@@ -14,6 +14,8 @@ Each source is an `oauth2.TokenSource`. `oauth2.NewClient(ctx, src)` turns one i
 | `StoredUserToken` | The app acting for one person who connected their account | 8 hours, refreshed | Sealed in a `UserTokenStore` |
 | `Static` | A personal access token or other fixed secret | No expiry | An env var or a mounted file, named by a `SecretRef` |
 | `entra.Source` | The app or its host identity calling an API that trusts Microsoft Entra ID | About an hour, cached | A client secret or certificate the caller loads, the host's managed identity, or a workload identity's token file |
+| `exchange.Source` | An agent calling a server as the user who signed in to it | The user's token at most, cached | The agent's client secret or assertion key, loaded by the caller |
+| `CachedSource` | Any token an app fetches or mints itself | Whatever the fetch returns, cached | The fetch function's business |
 
 ### GitHub App installation tokens
 
@@ -26,6 +28,19 @@ Each source is an `oauth2.TokenSource`. `oauth2.NewClient(ctx, src)` turns one i
 - `Repositories` and `Permissions` narrow a token below the installation's grant, using the fields GitHub's request body accepts. A mount over one repo can ask for `contents: read` on that repo only.
 - `BaseURL` defaults to `https://api.github.com`. GitHub Enterprise Server uses `https://HOST/api/v3`, and tests point it at the fake.
 - `Invalidate` drops the cache. Call it when an API answers 401 to a token that should still be live, for example after the installation was suspended and restored.
+
+### Exchanged tokens
+
+Picture an agent that signed Maya in through oneauth and calls a help desk and a billing server. It must not send her token to either, because the help desk could then use it at billing. `exchange.New` builds one source per server. Each source sends her token to the authorization server's token exchange grant and gets back one that only that server accepts (issue 619).
+
+- `Subject` runs before each exchange, so it can refresh the user's token first. It must always return the same user's token, since the source caches the result.
+- `Actor` returns the agent's own token, and the new token then records the agent in `act`. An empty actor token is an error. Sending none would hide the agent.
+- Some authorization servers ignore `audience`. The source reads the `aud` of a JWT it gets back, and returns `ErrWrongAudience` when the server asked for isn't in it. An opaque token can't be checked.
+- It renews a minute before expiry, or at half the token's life if that is sooner. `Invalidate` drops the cache.
+
+An app that signs its own resource tokens uses `CachedSource` with `admin.MintResourceToken` and `admin.WithTTL`. The package example shows it.
+
+[RFC_8693.md](oauth/RFC_8693.md) has the authorization server's side.
 
 ### Stored user tokens
 

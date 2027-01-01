@@ -20,11 +20,11 @@ type clientCredentials struct {
 }
 
 // authenticateConfidentialClient is the shared confidential-client gate for
-// the assertion-based grants (jwt-bearer, token-exchange). It enforces client
-// authentication when lookupClientID names a registered confidential client,
+// the grants and endpoints where a public client is fine: jwt-bearer,
+// refresh_token and PAR. Token exchange isn't one of them (see
+// authenticateExchangeClient). It enforces client authentication when lookupClientID names a registered confidential client,
 // mirroring the device_code / authorization_code enforcement (issue 266) but
-// keeping the decision in one place so the two new grants — and, later, the
-// existing ones — converge on a single implementation.
+// keeping the decision in one place.
 //
 // The decision is a pure function of its inputs (no grant-specific state), so
 // the call site can move to a shared dispatch step later without any behavior

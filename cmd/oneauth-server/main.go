@@ -258,7 +258,9 @@ func buildServer(cfg *Config) (handler http.Handler, cleanup func(), err error) 
 		}
 	}
 	var flowAppStore core.AppRegistrationStore
-	if cfg.DeviceFlow.Enabled || cfg.CodeFlow.Enabled {
+	// A token exchange needs the client's registration, for its auth method
+	// and its scope limit.
+	if cfg.DeviceFlow.Enabled || cfg.CodeFlow.Enabled || exchangeEnabled(cfg) {
 		flowAppStore = appStore
 	}
 
@@ -295,6 +297,8 @@ func buildServer(cfg *Config) (handler http.Handler, cleanup func(), err error) 
 		RequireDPoP:                 cfg.DPoP.Require,
 		DisableRefreshTokenRotation: cfg.JWT.DisableRefreshTokenRotation,
 		TrustedAssertionIssuers:     trustedIssuers,
+		ExchangeOwnTokens:           cfg.TokenExchange.OwnTokens,
+		TokenExchangePolicy:         exchangePolicy(cfg),
 	}
 
 	var signingSource *apiauth.RotatingSigningKey
@@ -639,8 +643,12 @@ func buildServer(cfg *Config) (handler http.Handler, cleanup func(), err error) 
 		log.Println("RFC 6749 §4.1 code flow enabled (/authorize + authorization_code grant)")
 	}
 	if len(trustedIssuers) > 0 {
-		grantTypes = append(grantTypes, apiauth.JwtBearerGrantType, apiauth.TokenExchangeGrantType)
-		log.Printf("RFC 7523 jwt-bearer and RFC 8693 token-exchange enabled for %d trusted assertion issuer(s)", len(trustedIssuers))
+		grantTypes = append(grantTypes, apiauth.JwtBearerGrantType)
+		log.Printf("RFC 7523 jwt-bearer enabled for %d trusted assertion issuer(s)", len(trustedIssuers))
+	}
+	if exchangeEnabled(cfg) {
+		grantTypes = append(grantTypes, apiauth.TokenExchangeGrantType)
+		log.Printf("RFC 8693 token-exchange enabled (%d trusted issuer(s), own tokens: %v)", len(trustedIssuers), cfg.TokenExchange.OwnTokens)
 	}
 	asMeta.GrantTypesSupported = grantTypes
 

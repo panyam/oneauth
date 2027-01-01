@@ -39,8 +39,12 @@ type TokenExchangePolicyRequest struct {
 	// it. Nil when Subject acts alone.
 	Actor *core.Actor
 
-	// ActorNamed says the subject token's may_act claim names the actor. It
-	// is false when this request adds no actor.
+	// ActorAdded says this request's actor_token added the outermost actor.
+	// It is false when Actor comes from the subject token.
+	ActorAdded bool
+
+	// ActorNamed says the subject token's may_act claim names the added
+	// actor.
 	ActorNamed bool
 
 	// Audience is the new token's aud. Empty means the AS's default.
