@@ -391,8 +391,15 @@ type TokenExchanger interface {
 // TokenExchangeRequest holds the inputs the token endpoint receives
 // for grant_type=urn:ietf:params:oauth:grant-type:token-exchange.
 type TokenExchangeRequest struct {
-	SubjectToken       string
-	SubjectTokenType   string
+	SubjectToken     string
+	SubjectTokenType string
+
+	// ActorToken proves who acts for the subject, and its type goes in
+	// ActorTokenType (RFC 8693 §2.1). Empty when the client acts as the
+	// subject alone.
+	ActorToken     string
+	ActorTokenType string
+
 	RequestedTokenType string
 
 	// Resources and Audiences say where the new token will be used: RFC 8707

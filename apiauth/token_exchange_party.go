@@ -15,13 +15,19 @@ import (
 
 // exchangeParty is what a verified subject_token or actor_token says.
 type exchangeParty struct {
-	subject string
-	issuer  string
+	subject  string
+	issuer   string
+	clientID string
 
 	scopes     []string
 	hasScopes  bool
 	details    []core.AuthorizationDetail
 	hasDetails bool
+
+	// act is who already acts for the subject, and mayAct the token's
+	// may_act claim, nil when it has none.
+	act    *core.Actor
+	mayAct any
 
 	// own marks an access token this AS issued. audience and expiresAt are
 	// set only for one: the new token keeps within both.
@@ -62,7 +68,12 @@ func (x *tokenExchanger) exchangeParty(ctx context.Context, param, token, typ, c
 		if err != nil {
 			return nil, invalidRequest(param + ": " + err.Error())
 		}
-		return partyFromAssertion(claims), nil
+		p := partyFromAssertion(claims)
+		if p.act, err = core.ActorFromClaim(claims["act"]); err != nil {
+			return nil, invalidRequest(param + ": " + err.Error())
+		}
+		p.mayAct = claims["may_act"]
+		return p, nil
 	}
 	resp, err := x.ownTokens.ValidateToken(ctx, &ValidateTokenRequest{Token: token})
 	if err != nil || resp == nil || resp.Info == nil {
@@ -72,8 +83,13 @@ func (x *tokenExchanger) exchangeParty(ctx context.Context, param, token, typ, c
 	if info.ClientID != clientID && !slices.Contains(info.Audience, clientID) {
 		return nil, invalidRequest(param + ": the access token was not issued to this client or for it")
 	}
+	act, err := core.ActorFromClaim(info.CustomClaims["act"])
+	if err != nil {
+		return nil, invalidRequest(param + ": " + err.Error())
+	}
 	return &exchangeParty{
-		subject: info.Subject, issuer: x.defaultIssuer,
+		act: act, mayAct: info.CustomClaims["may_act"],
+		subject: info.Subject, issuer: x.defaultIssuer, clientID: info.ClientID,
 		scopes: info.Scopes, hasScopes: true,
 		details: info.AuthorizationDetails, hasDetails: true,
 		own: true, audience: info.Audience, expiresAt: info.ExpiresAt,
@@ -85,6 +101,7 @@ func partyFromAssertion(claims jwt.MapClaims) *exchangeParty {
 	p := &exchangeParty{}
 	p.subject, _ = claims["sub"].(string)
 	p.issuer, _ = claims["iss"].(string)
+	p.clientID = tokenClientID(claims)
 	p.scopes, p.hasScopes = claimedScopes(claims)
 	if raw, ok := claims["authorization_details"]; ok {
 		p.hasDetails = true

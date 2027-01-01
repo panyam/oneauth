@@ -27,6 +27,7 @@ type tokenExchanger struct {
 	defaultIssuer   string
 	issuer          TokenIssuer
 	idjagIssuer     IDJAGIssuer
+	policy          TokenExchangePolicyFunc
 	resources       []string
 	appStore        core.AppRegistrationStore
 	authenticator   ClientAuthenticator
@@ -65,6 +66,10 @@ type TokenExchangerConfig struct {
 	// be exchanged for, besides DefaultAudience. Empty allows only that one.
 	AllowedResources []string
 
+	// Policy, when set, decides on every exchange that passed the built-in
+	// checks. See TokenExchangePolicyFunc.
+	Policy TokenExchangePolicyFunc
+
 	// Authenticator authenticates the client, which every exchange
 	// requires. Nil refuses them all.
 	Authenticator ClientAuthenticator
@@ -81,6 +86,7 @@ func NewTokenExchanger(cfg TokenExchangerConfig) TokenExchanger {
 	return &tokenExchanger{
 		trustedIssuers:  cfg.TrustedIssuers,
 		ownTokens:       cfg.OwnTokens,
+		policy:          cfg.Policy,
 		defaultAudience: cfg.DefaultAudience,
 		defaultIssuer:   cfg.DefaultIssuer,
 		issuer:          cfg.Issuer,
@@ -112,6 +118,15 @@ func (x *tokenExchanger) TokenExchange(ctx context.Context, req *TokenExchangeRe
 		return nil, gErr
 	}
 
+	if req.ActorToken == "" && req.ActorTokenType != "" {
+		return nil, invalidRequest("actor_token_type without an actor_token")
+	}
+	if req.ActorToken != "" {
+		if gErr := x.checkTokenType("actor_token_type", req.ActorTokenType); gErr != nil {
+			return nil, gErr
+		}
+	}
+
 	requestedType := req.RequestedTokenType
 	if requestedType == "" {
 		requestedType = TokenTypeAccessToken
@@ -126,6 +141,11 @@ func (x *tokenExchanger) TokenExchange(ctx context.Context, req *TokenExchangeRe
 	}
 
 	subject, gErr := x.exchangeParty(ctx, "subject_token", req.SubjectToken, req.SubjectTokenType, clientID)
+	if gErr != nil {
+		return nil, gErr
+	}
+
+	actor, named, gErr := x.exchangeActor(ctx, req, subject, clientID)
 	if gErr != nil {
 		return nil, gErr
 	}
@@ -148,6 +168,17 @@ func (x *tokenExchanger) TokenExchange(ctx context.Context, req *TokenExchangeRe
 		if subject.own {
 			return nil, invalidRequest("requested_token_type=" + TokenTypeIDJAG + " needs an id_token or jwt subject_token")
 		}
+		if actor != nil {
+			// The draft has no place for an actor in an ID-JAG, and dropping
+			// it would hide who acted.
+			return nil, invalidRequest("requested_token_type=" + TokenTypeIDJAG + " does not support an actor")
+		}
+		if gErr := x.checkPolicy(ctx, &TokenExchangePolicyRequest{
+			ClientID: clientID, Subject: subject.subject, SubjectIssuer: subject.issuer, Scopes: scopes,
+			Audience: req.Audiences, RequestedTokenType: requestedType, AuthorizationDetails: req.AuthorizationDetails,
+		}); gErr != nil {
+			return nil, gErr
+		}
 		return x.issueIDJAG(ctx, req, clientID, subject.subject, scopes)
 	}
 
@@ -161,6 +192,14 @@ func (x *tokenExchanger) TokenExchange(ctx context.Context, req *TokenExchangeRe
 		audience = subject.audience
 	}
 
+	if gErr := x.checkPolicy(ctx, &TokenExchangePolicyRequest{
+		ClientID: clientID, Subject: subject.subject, SubjectIssuer: subject.issuer, Scopes: scopes,
+		Actor: actor, ActorNamed: named,
+		Audience: audience, RequestedTokenType: requestedType, AuthorizationDetails: req.AuthorizationDetails,
+	}); gErr != nil {
+		return nil, gErr
+	}
+
 	tok, err := x.issuer.CreateAccessToken(ctx, &CreateAccessTokenRequest{
 		Subject:              subject.subject,
 		ClientID:             clientID,
@@ -169,6 +208,7 @@ func (x *tokenExchanger) TokenExchange(ctx context.Context, req *TokenExchangeRe
 		AuthorizationDetails: req.AuthorizationDetails,
 		Confirmation:         req.Confirmation,
 		NotAfter:             subject.expiresAt,
+		Actor:                actor,
 	})
 	if err != nil {
 		return nil, serverError("failed to create token")

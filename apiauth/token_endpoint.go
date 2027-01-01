@@ -175,6 +175,8 @@ func parseTokenRequest(r *http.Request) (*core.TokenRequest, *GrantError) {
 			Assertion:           r.PostForm.Get("assertion"),
 			SubjectToken:        r.PostForm.Get("subject_token"),
 			SubjectTokenType:    r.PostForm.Get("subject_token_type"),
+			ActorToken:          r.PostForm.Get("actor_token"),
+			ActorTokenType:      r.PostForm.Get("actor_token_type"),
 			RequestedTokenType:  r.PostForm.Get("requested_token_type"),
 			Resource:            r.PostForm.Get("resource"),
 			Resources:           r.PostForm["resource"],
@@ -595,6 +597,8 @@ func (h *TokenEndpointHandler) dispatchTokenExchange(w http.ResponseWriter, r *h
 	resp, err := h.OneAuth.TokenExchanger.TokenExchange(r.Context(), &TokenExchangeRequest{
 		SubjectToken:         req.SubjectToken,
 		SubjectTokenType:     req.SubjectTokenType,
+		ActorToken:           req.ActorToken,
+		ActorTokenType:       req.ActorTokenType,
 		RequestedTokenType:   req.RequestedTokenType,
 		Resources:            req.ResourceIndicators(),
 		Audiences:            req.AudienceNames(),

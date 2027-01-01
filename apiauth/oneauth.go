@@ -335,6 +335,11 @@ type OneAuthConfig struct {
 	// (#344).
 	ExchangeOwnTokens bool
 
+	// TokenExchangePolicy, when set, decides on every token exchange that
+	// passed the built-in checks. Without one, an actor is accepted only when
+	// the subject token's may_act claim names it. See TokenExchangePolicyFunc.
+	TokenExchangePolicy TokenExchangePolicyFunc
+
 	// IDJAGIssuer, when non-nil, opts the token-exchange grant into
 	// issuing ID-JAGs (requested_token_type=...:id-jag) for the MCP
 	// Enterprise-Managed Authorization flow (SEP-990). Nil (default)
@@ -657,6 +662,7 @@ func NewOneAuth(cfg OneAuthConfig) *OneAuth {
 		tokenExchanger = NewTokenExchanger(TokenExchangerConfig{
 			TrustedIssuers:   cfg.TrustedAssertionIssuers,
 			OwnTokens:        ownTokens,
+			Policy:           cfg.TokenExchangePolicy,
 			DefaultAudience:  cfg.Audience,
 			DefaultIssuer:    cfg.Issuer,
 			Issuer:           issuer,

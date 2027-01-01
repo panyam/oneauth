@@ -230,6 +230,8 @@ type TokenRequest struct {
 	// identifies the desired output token kind; defaults to access_token.
 	SubjectToken       string `json:"subject_token,omitempty"`
 	SubjectTokenType   string `json:"subject_token_type,omitempty"`
+	ActorToken         string `json:"actor_token,omitempty"`
+	ActorTokenType     string `json:"actor_token_type,omitempty"`
 	RequestedTokenType string `json:"requested_token_type,omitempty"`
 	Resource           string `json:"resource,omitempty"`
 	Audience           string `json:"audience,omitempty"`
