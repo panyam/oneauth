@@ -9,7 +9,7 @@ The app calling someone else's API, as itself or for one of its users. Each sour
 - **revoke.go** — `TokenRevoker`, `UserTokens.Revoke` (revoke at the provider, then delete; keeps the record on any failure), `GitHubRevoker` (`/token` or, with `RevokeGrant`, `/grant`; only 204 succeeds), `ErrNoRevoker`.
 - **secretref.go** — `SecretRef` (`env:NAME`, `file:PATH`, with PATH absolute for the host OS); a bare value is refused. Package doc.
 - **static.go** — `Static`: a fixed secret from a `SecretRef`, read on every call.
-- **accesstoken.go** — `AccessTokenSource`: any source as `Token() (string, error)`, for `client.TokenSource` and mcpkit's `core.TokenSource`.
+- **accesstoken.go** — `AccessTokenSource`: any source as `Token() (string, error)`, for `client.TokenSource` and mcpkit's `core.TokenSource`. It passes `Invalidate` on to the source.
 - **entra/** — `entra.Source`: Microsoft Entra ID tokens for any resource, by client secret, certificate assertion, managed identity (IMDS or App Service) or workload identity's token file. Managed identity URLs come only from `Option`s. `entra/entratest` is a fake Entra (issue 613).
 - **cached.go** — `CachedSource`: caches what a fetch function returns until shortly before expiry, one fetch for concurrent callers.
 - **exchange/** — `exchange.Source`: RFC 8693 exchange of a user's token for one server's, cached. Refuses a JWT without the `aud` asked for (issue 619).

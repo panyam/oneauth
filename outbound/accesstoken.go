@@ -29,3 +29,12 @@ func (a AccessTokenSource) Token() (string, error) {
 	}
 	return tok.AccessToken, nil
 }
+
+// Invalidate drops Source's cached token if Source can do that, as CachedSource and entra.Source
+// can. Otherwise it does nothing. mcpkit's client calls it after a 401, before it asks for a token
+// to retry with. Without it a cached source would give back the token the server just refused.
+func (a AccessTokenSource) Invalidate() {
+	if inv, ok := a.Source.(interface{ Invalidate() }); ok {
+		inv.Invalidate()
+	}
+}
