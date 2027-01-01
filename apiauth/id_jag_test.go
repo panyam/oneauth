@@ -23,6 +23,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/panyam/oneauth/apiauth"
+	"github.com/panyam/oneauth/core"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -124,7 +125,10 @@ func newIDJAGEnv(t *testing.T) *idjagEnv {
 
 	// IdP AS: trusts the login IdP for subject_tokens, and is opted into
 	// ID-JAG issuance signed with its own id-jag key.
+	ks, apps := exchangeClientStores(t, core.AppRegistration{ClientID: e.mcpClientID, Scope: "read"})
 	e.idpAuth = newAPIAuthFixture(apiauth.OneAuthConfig{
+		KeyStore:   ks,
+		AppStore:   apps,
 		SigningKey: []byte("idp-as-secret-key-for-testing-only"),
 		SigningAlg: "HS256",
 		Issuer:     e.idpASIssuer,
@@ -196,6 +200,7 @@ func (e *idjagEnv) issueIDJAG(t *testing.T, audienceOverride string) (int, map[s
 	form.Set("audience", audience)
 	form.Set("resource", e.mcpServer)
 	form.Set("client_id", e.mcpClientID)
+	form.Set("client_secret", exchangeSecret)
 	form.Set("scope", "read")
 	return postForm(t, e.idpAuth, form)
 }
@@ -247,6 +252,7 @@ func TestTokenExchange_IDJAG_NotEnabled(t *testing.T) {
 	form.Set("subject_token_type", apiauth.TokenTypeJWT)
 	form.Set("requested_token_type", apiauth.TokenTypeIDJAG)
 	form.Set("audience", "https://rs-as.example.com")
+	asExchangeClient(form)
 
 	status, body := postForm(t, env.apiAuth, form)
 	assert.Equal(t, http.StatusBadRequest, status)
@@ -263,6 +269,8 @@ func TestTokenExchange_IDJAG_RequiresAudience(t *testing.T) {
 	form.Set("subject_token", e.mintIDToken(t))
 	form.Set("subject_token_type", apiauth.TokenTypeIDToken)
 	form.Set("requested_token_type", apiauth.TokenTypeIDJAG)
+	form.Set("client_id", e.mcpClientID)
+	form.Set("client_secret", exchangeSecret)
 	// audience intentionally omitted.
 
 	status, body := postForm(t, e.idpAuth, form)

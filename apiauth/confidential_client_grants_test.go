@@ -276,17 +276,20 @@ func TestTokenExchange_ConfidentialClient_WrongSecret_InvalidClient(t *testing.T
 	assert.Equal(t, "invalid_client", body["error"])
 }
 
-func TestTokenExchange_PublicClient_Succeeds(t *testing.T) {
+// A token exchange always authenticates the client (issue 619), unlike
+// jwt-bearer above.
+func TestTokenExchange_WithoutClientAuthentication_InvalidClient(t *testing.T) {
 	e := newConfClientEnv(t)
 	form := url.Values{}
 	form.Set("grant_type", apiauth.TokenExchangeGrantType)
 	form.Set("subject_token", e.mint(t, "", nil))
 	form.Set("subject_token_type", apiauth.TokenTypeJWT)
-	// no client credentials — public exchange.
+	// no client credentials.
 
 	status, body := postForm(t, e.apiAuth, form)
-	assert.Equal(t, http.StatusOK, status)
-	assert.NotEmpty(t, body["access_token"])
+	assert.Equal(t, http.StatusUnauthorized, status)
+	assert.Equal(t, "invalid_client", body["error"])
+	assert.Empty(t, body["access_token"])
 }
 
 // registerConfidentialClient adds another confidential client to the AS's

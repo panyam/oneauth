@@ -23,6 +23,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/panyam/oneauth/apiauth"
+	"github.com/panyam/oneauth/core"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -45,7 +46,10 @@ func newJwtBearerTestEnv(t *testing.T) *jwtBearerTestEnv {
 	asAudience := "https://oneauth-test/api/token"
 	idpIssuer := "https://corp-idp.example.com"
 
+	ks, apps := exchangeClientStores(t, core.AppRegistration{ClientID: exchangeClient, Scope: "read write"})
 	fx := newAPIAuthFixture(apiauth.OneAuthConfig{
+		KeyStore:   ks,
+		AppStore:   apps,
 		SigningKey: []byte("test-secret-key-for-testing-only"),
 		SigningAlg: "HS256",
 		Issuer:     "oneauth-test",

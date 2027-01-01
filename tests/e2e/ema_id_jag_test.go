@@ -56,6 +56,7 @@ func TestEMA_IDJAG_JWKSDiscoveryRedemption(t *testing.T) {
 		rsASIssuer  = "https://rs-as.example.com"
 		idpASAud    = "https://idp-as.example.com/api/token"
 		mcpClientID = "mcp-client-1"
+		mcpSecret   = "mcp-client-secret-of-32-bytes-okay"
 	)
 
 	// Leg 1 — IdP AS. Validates the login id_token, mints an ID-JAG signed
@@ -63,6 +64,7 @@ func TestEMA_IDJAG_JWKSDiscoveryRedemption(t *testing.T) {
 	idpSrv := testutil.NewTestAuthServer(t,
 		testutil.WithIssuer(idpASIssuer),
 		testutil.WithAudience(idpASAud),
+		testutil.WithConfidentialClient(mcpClientID, mcpSecret),
 		testutil.WithTrustedAssertionIssuers([]apiauth.TrustedAssertionIssuer{{
 			Issuer:             loginIssuer,
 			PublicKey:          &loginKey.PublicKey,
@@ -118,6 +120,7 @@ func TestEMA_IDJAG_JWKSDiscoveryRedemption(t *testing.T) {
 	exForm.Set("requested_token_type", apiauth.TokenTypeIDJAG)
 	exForm.Set("audience", rsASIssuer)
 	exForm.Set("client_id", mcpClientID)
+	exForm.Set("client_secret", mcpSecret)
 	exStatus, exBody := postTokenForm(t, idpSrv.TokenEndpoint(), exForm)
 	require.Equal(t, 200, exStatus, "id-jag issuance MUST succeed: %v", exBody)
 	idjag, _ := exBody["access_token"].(string)

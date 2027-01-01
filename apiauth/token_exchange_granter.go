@@ -54,14 +54,15 @@ type TokenExchangerConfig struct {
 	// authorization grant is off by default per #344.
 	IDJAGIssuer IDJAGIssuer
 
-	// AppStore + Authenticator enable confidential-client authentication
-	// (issue 356). When wired, a request whose client_id names a
-	// registered confidential client is authenticated before issuance;
-	// public / unregistered clients keep the assertion-only path. Both
-	// nil (default) preserves the pre-356 behavior of never
-	// authenticating the client on this grant.
-	AppStore      core.AppRegistrationStore
+	// Authenticator authenticates the client, which every exchange
+	// requires. Nil refuses them all.
 	Authenticator ClientAuthenticator
+
+	// AppStore supplies the client's registration, whose scope and
+	// authorization_details_types limit the new token. It also says which
+	// clients are public, and those can't exchange. Without it only the
+	// subject token's own scopes can be granted.
+	AppStore core.AppRegistrationStore
 }
 
 // NewTokenExchanger constructs a TokenExchanger. cfg.TrustedIssuers MUST be
@@ -110,31 +111,36 @@ func (x *tokenExchanger) TokenExchange(ctx context.Context, req *TokenExchangeRe
 		return nil, invalidRequest("only requested_token_type=" + TokenTypeAccessToken + " or " + TokenTypeIDJAG + " is supported")
 	}
 
+	clientID, reg, err := x.authenticateExchangeClient(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+
 	claims, _, err := ValidateAssertion(x.trustedIssuers, x.defaultAudience, x.defaultIssuer, req.SubjectToken)
 	if err != nil {
-		return nil, invalidGrant(err.Error())
+		// RFC 8693 §2.2.2: an invalid subject or actor token is
+		// invalid_request, not invalid_grant.
+		return nil, invalidRequest("subject_token: " + err.Error())
 	}
-	subject, _ := claims["sub"].(string)
+	subject, err := partyFromAssertion(claims)
+	if err != nil {
+		return nil, err
+	}
 
 	if err := core.ValidateAll(req.AuthorizationDetails); err != nil {
 		return nil, &GrantError{Code: "invalid_authorization_details", Description: err.Error(), Status: 400}
 	}
 
-	// Authenticate a confidential requesting client (issue 356). Applies to
-	// both output types; public / unregistered clients keep the
-	// assertion-only path (fail-open per RFC 7523 §3).
-	if _, autherr := authenticateConfidentialClient(ctx, x.appStore, x.authenticator, req.ClientID, clientCredentials{
-		ClientID:            req.ClientID,
-		ClientSecret:        req.ClientSecret,
-		ClientAssertionType: req.ClientAssertionType,
-		ClientAssertion:     req.ClientAssertion,
-		Audiences:           req.AcceptedAudiences,
-	}); autherr != nil {
-		return nil, autherr
+	scopes, gErr := exchangeScopes(reg, subject.scopes, subject.hasScopes, req.Scopes)
+	if gErr != nil {
+		return nil, gErr
+	}
+	if gErr := exchangeDetails(reg, subject.details, subject.hasDetails, req.AuthorizationDetails); gErr != nil {
+		return nil, gErr
 	}
 
 	if requestedType == TokenTypeIDJAG {
-		return x.issueIDJAG(ctx, req, subject)
+		return x.issueIDJAG(ctx, req, clientID, subject.subject, scopes)
 	}
 
 	// access_token path — audience/resource remain advisory here until
@@ -144,8 +150,9 @@ func (x *tokenExchanger) TokenExchange(ctx context.Context, req *TokenExchangeRe
 	}
 
 	tok, err := x.issuer.CreateAccessToken(ctx, &CreateAccessTokenRequest{
-		Subject:              subject,
-		Scopes:               req.Scopes,
+		Subject:              subject.subject,
+		ClientID:             clientID,
+		Scopes:               scopes,
 		AuthorizationDetails: req.AuthorizationDetails,
 		Confirmation:         req.Confirmation,
 	})
@@ -157,7 +164,7 @@ func (x *tokenExchanger) TokenExchange(ctx context.Context, req *TokenExchangeRe
 		AccessToken:          tok.Token,
 		TokenType:            tok.TokenType,
 		ExpiresIn:            tok.ExpiresIn,
-		Scope:                core.JoinScopes(req.Scopes),
+		Scope:                core.JoinScopes(scopes),
 		AuthorizationDetails: req.AuthorizationDetails,
 		IssuedTokenType:      requestedType,
 	}}, nil
@@ -166,7 +173,7 @@ func (x *tokenExchanger) TokenExchange(ctx context.Context, req *TokenExchangeRe
 // issueIDJAG handles requested_token_type=id-jag. Unlike the access_token
 // path, audience is mandatory: it becomes the ID-JAG `aud` (the resource AS
 // that will redeem it), so an ID-JAG with no target AS is not redeemable.
-func (x *tokenExchanger) issueIDJAG(ctx context.Context, req *TokenExchangeRequest, subject string) (*TokenExchangeResponse, error) {
+func (x *tokenExchanger) issueIDJAG(ctx context.Context, req *TokenExchangeRequest, clientID, subject string, scopes []string) (*TokenExchangeResponse, error) {
 	if x.idjagIssuer == nil {
 		return nil, invalidRequest("requested_token_type=" + TokenTypeIDJAG + " is not enabled (wire an IDJAGIssuer to opt in)")
 	}
@@ -174,14 +181,14 @@ func (x *tokenExchanger) issueIDJAG(ctx context.Context, req *TokenExchangeReque
 		return nil, invalidRequest("audience parameter required for requested_token_type=" + TokenTypeIDJAG)
 	}
 
-	// req.ClientID (the exchange `client_id` param) rides through as the
+	// The authenticated client is the
 	// ID-JAG `client_id` claim so the redeeming AS can bind the eventual
 	// access token to the client the IdP vouched for.
 	res, err := x.idjagIssuer.CreateIDJAG(ctx, &CreateIDJAGRequest{
 		Subject:              subject,
 		Audience:             req.Audience,
-		ClientID:             req.ClientID,
-		Scopes:               req.Scopes,
+		ClientID:             clientID,
+		Scopes:               scopes,
 		Resource:             req.Resource,
 		AuthorizationDetails: req.AuthorizationDetails,
 	})
@@ -195,7 +202,7 @@ func (x *tokenExchanger) issueIDJAG(ctx context.Context, req *TokenExchangeReque
 		AccessToken:          res.Token,
 		TokenType:            TokenTypeNA,
 		ExpiresIn:            res.ExpiresIn,
-		Scope:                core.JoinScopes(req.Scopes),
+		Scope:                core.JoinScopes(scopes),
 		AuthorizationDetails: req.AuthorizationDetails,
 		IssuedTokenType:      TokenTypeIDJAG,
 	}}, nil

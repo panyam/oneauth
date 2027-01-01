@@ -29,6 +29,7 @@ func TestTokenExchange_E2E_JWTSubjectToken(t *testing.T) {
 
 	srv := testutil.NewTestAuthServer(t,
 		testutil.WithAudience(asAudience),
+		testutil.WithConfidentialClient("demo-client", "demo-client-secret-of-32-bytes-ok"),
 		testutil.WithTrustedAssertionIssuers([]apiauth.TrustedAssertionIssuer{{
 			Issuer:             idpIssuer,
 			PublicKey:          &idpKey.PublicKey,
@@ -54,6 +55,7 @@ func TestTokenExchange_E2E_JWTSubjectToken(t *testing.T) {
 		client.WithTokenEndpoint("/api/token"))
 	resp, err := c.TokenExchange(context.Background(), &client.TokenExchangeRequest{
 		ClientID:         "demo-client",
+		ClientSecret:     "demo-client-secret-of-32-bytes-ok",
 		SubjectToken:     subjectToken,
 		SubjectTokenType: "urn:ietf:params:oauth:token-type:jwt",
 	})
