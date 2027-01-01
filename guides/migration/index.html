@@ -191,6 +191,15 @@
     <div class="content-body">
         
 <h1 id="migration-guide">Migration Guide <a class="anchor" href="#migration-guide">¶</a></h1>
+<h2 id="next-release-token-exchange-needs-a-client-and-a-listed-target-issue-619">Next release: token exchange needs a client and a listed target (issue 619) <a class="anchor" href="#next-release-token-exchange-needs-a-client-and-a-listed-target-issue-619">¶</a></h2>
+<p>The RFC 8693 grant used to give any scope to any caller with a valid subject token. Check these before upgrading if you use it:</p>
+<ul>
+<li><strong>Register the client, with a secret or a key.</strong> A public, unregistered or unauthenticated client gets <code>invalid_client</code>.</li>
+<li><strong>Register the client&rsquo;s scopes</strong> if your subject tokens list none, as OIDC ID tokens don&rsquo;t. The registration is then the limit. With no scopes on either side, asking for one is <code>invalid_scope</code>.</li>
+<li><strong>List each target in <code>AllowedResources</code></strong> (<code>jwt.resources</code> on <code>oneauth-server</code>). Before, <code>audience</code> and <code>resource</code> were ignored. Now an unlisted one is <code>invalid_target</code>.</li>
+<li><strong>A bad subject token is <code>invalid_request</code></strong>, where it was <code>invalid_grant</code>.</li>
+<li><strong>Go callers of <code>TokenExchanger</code></strong> set the lists <code>Resources</code> and <code>Audiences</code> in place of <code>Resource</code> and <code>Audience</code>.</li>
+</ul>
 <h2 id="next-release--apiauth-retired-298">Next release — <code>APIAuth</code> retired (#298) <a class="anchor" href="#next-release--apiauth-retired-298">¶</a></h2>
 <p>The legacy <code>apiauth.APIAuth</code> god struct is removed. The new wire-up is <code>apiauth.NewOneAuth</code> plus the per-concern HTTP factory methods on the returned <code>*OneAuth</code>.</p>
 <h3 id="code-changes-consumers">Code changes (consumers) <a class="anchor" href="#code-changes-consumers">¶</a></h3>

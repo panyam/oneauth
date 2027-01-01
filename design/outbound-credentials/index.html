@@ -229,6 +229,18 @@
 <td>About an hour, cached</td>
 <td>A client secret or certificate the caller loads, the host&rsquo;s managed identity, or a workload identity&rsquo;s token file</td>
 </tr>
+<tr>
+<td><code>exchange.Source</code></td>
+<td>An agent calling a server as the user who signed in to it</td>
+<td>The user&rsquo;s token at most, cached</td>
+<td>The agent&rsquo;s client secret or assertion key, loaded by the caller</td>
+</tr>
+<tr>
+<td><code>CachedSource</code></td>
+<td>Any token an app fetches or mints itself</td>
+<td>Whatever the fetch returns, cached</td>
+<td>The fetch function&rsquo;s business</td>
+</tr>
 </tbody>
 </table>
 <h3 id="github-app-installation-tokens">GitHub App installation tokens <a class="anchor" href="#github-app-installation-tokens">¶</a></h3>
@@ -242,6 +254,16 @@
 <li><code>BaseURL</code> defaults to <code>https://api.github.com</code>. GitHub Enterprise Server uses <code>https://HOST/api/v3</code>, and tests point it at the fake.</li>
 <li><code>Invalidate</code> drops the cache. Call it when an API answers 401 to a token that should still be live, for example after the installation was suspended and restored.</li>
 </ul>
+<h3 id="exchanged-tokens">Exchanged tokens <a class="anchor" href="#exchanged-tokens">¶</a></h3>
+<p>Picture an agent that signed Maya in through oneauth and calls a help desk and a billing server. It must not send her token to either, because the help desk could then use it at billing. <code>exchange.New</code> builds one source per server. Each source sends her token to the authorization server&rsquo;s token exchange grant and gets back one that only that server accepts (issue 619).</p>
+<ul>
+<li><code>Subject</code> runs before each exchange, so it can refresh the user&rsquo;s token first. It must always return the same user&rsquo;s token, since the source caches the result.</li>
+<li><code>Actor</code> returns the agent&rsquo;s own token, and the new token then records the agent in <code>act</code>. An empty actor token is an error. Sending none would hide the agent.</li>
+<li>Some authorization servers ignore <code>audience</code>. The source reads the <code>aud</code> of a JWT it gets back, and returns <code>ErrWrongAudience</code> when the server asked for isn&rsquo;t in it. An opaque token can&rsquo;t be checked.</li>
+<li>It renews a minute before expiry, or at half the token&rsquo;s life if that is sooner. <code>Invalidate</code> drops the cache.</li>
+</ul>
+<p>An app that signs its own resource tokens uses <code>CachedSource</code> with <code>admin.MintResourceToken</code> and <code>admin.WithTTL</code>. The package example shows it.</p>
+<p><a href="/oneauth/specs/rfc-8693/">RFC_8693.md</a> has the authorization server&rsquo;s side.</p>
 <h3 id="stored-user-tokens">Stored user tokens <a class="anchor" href="#stored-user-tokens">¶</a></h3>
 <p>A person connects their account through <code>oauth2.GithubOAuth2</code>. The provider hands <code>HandleUserFunc</code> an <code>oauth2.Token</code>, and the app saves it:</p>
 <pre tabindex="0" style="background-color:#fff;"><code><span style="display:flex;"><span>tokens, _ <span style="color:#000;font-weight:bold">:=</span> outbound.<span style="color:#900;font-weight:bold">NewUserTokens</span>(<span style="color:#d14">&#34;github&#34;</span>, store, masterKeyHex, githubOAuthConfig)

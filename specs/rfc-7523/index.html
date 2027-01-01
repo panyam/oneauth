@@ -458,8 +458,8 @@ against this AS via the standard §3 audience validation.</li>
 IdP vouched for.</li>
 </ul>
 <p>Plain jwt-bearer assertions (no ID-JAG <code>typ</code>) get no <code>client_id</code> binding. Since 0.1.45 any assertion that carries a <code>jti</code> is single-use too, keyed by <code>iss</code> and <code>jti</code>, since <code>jti</code> values are unique only per issuer. Issuance is the<br />
-sibling <a href="/oneauth/specs/rfc-8693/">RFC 8693</a> token-exchange path. <code>act</code>/actor propagation<br />
-for agent-vs-user identity is a tracked follow-up (mcpkit ext-auth#13).</p>
+sibling <a href="/oneauth/specs/rfc-8693/">RFC 8693</a> token-exchange path. That one also records the<br />
+agent acting for a user in <code>act</code>. An ID-JAG can&rsquo;t hold an actor.</p>
 <h2 id="when-not-to-use-it">When NOT to use it <a class="anchor" href="#when-not-to-use-it">¶</a></h2>
 <ul>
 <li><strong>Tiny prototypes / dev</strong> — <code>client_secret_basic</code> is operationally<br />
