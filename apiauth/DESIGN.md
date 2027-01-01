@@ -48,7 +48,7 @@
 | `NewInMemoryJTIStore` | func | Lazy-GC, mutex-guarded default | No background goroutine — GC amortized into `SeenWithin`. |
 | `TrustedAssertionIssuer` | struct | Upstream IdP for `jwt-bearer` and `token-exchange` grants — `Issuer`, `PublicKey` / `KeyFunc`, `Audiences`, `AcceptedAlgorithms` | `KeyFunc` enables JWKS-by-`kid` resolution; `AcceptedAlgorithms` locks out alg-confusion. |
 | `JwtBearerGrantType` | const | `urn:ietf:params:oauth:grant-type:jwt-bearer` (RFC 7523 §2.1) | Distinct from RFC 7523 §2.2 client-auth assertions. |
-| `TokenExchangeGrantType` | const | `urn:ietf:params:oauth:grant-type:token-exchange` (RFC 8693 §2.1) | Phase 1: JWT `subject_token` → access_token only. |
+| `TokenExchangeGrantType` | const | `urn:ietf:params:oauth:grant-type:token-exchange` (RFC 8693 §2.1) | A JWT, ID token or own access token becomes an access token or an ID-JAG. |
 | `TokenTypeJWT` | const | `urn:ietf:params:oauth:token-type:jwt` | Only supported `subject_token_type`. |
 | `TokenTypeAccessToken` | const | `urn:ietf:params:oauth:token-type:access_token` | Default `requested_token_type`. |
 | `ASServerMetadata` | struct | RFC 8414 + OIDC Discovery document — `ClaimsSupported`, `AuthorizationDetailsTypesSupported`, `TokenEndpointAuthSigningAlgValuesSupported`, RFC 9207 `AuthorizationResponseIssParameterSupported` | Pointer-typed RFC 9207 flag distinguishes "advertised false" from "absent". |
@@ -260,7 +260,7 @@ sequenceDiagram
 - **`private_key_jwt` is asymmetric-only.** The authenticator rejects symmetric-keyed clients on the assertion path; `client_secret_jwt` is a separate ticket. Don't try to "make it work" by treating an HMAC key as a public key — that's exactly the CVE-2016-10555 alg-confusion attack the authenticator blocks.
 - **JTIStore must be cached across requests.** A fresh authenticator per request means a fresh in-memory `JTIStore`, which defeats replay protection. `APIAuth.authenticateTokenEndpointClient` uses `sync.Once` to cache the lazily-built authenticator for exactly this reason; multi-node deployments should wire `NewClientAuthenticatorWithJTIStore` with a distributed store (Redis SETNX).
 - **Refresh token *creation* lives in `APIAuth`, not `jwtIssuer.PasswordGrant`.** Device info / IP / user-agent metadata stops at the HTTP boundary. `jwtIssuer.PasswordGrant` returns the access token + subject + scopes; the caller decides whether to create a refresh token and what device context to attach.
-- **Token-exchange `audience` / `resource` params are advisory.** Phase 1 issues access tokens with the AS's default `JWTAudience`; audience-targeting is future work. The handler logs when these params are set so the gap surfaces in production.
+- **Token exchange checks every target.** Each `audience` and `resource` must be in `AllowedResources` or be the default audience, and an empty list refuses any other. The other grants ignore `resource` when the list is empty.
 
 ## Depends on
 
