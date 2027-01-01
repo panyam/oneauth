@@ -5,8 +5,8 @@ go 1.26.9
 toolchain go1.27.5
 
 require (
-	github.com/panyam/oneauth v0.4.9
-	github.com/panyam/oneauth/stores/gorm v0.4.9
+	github.com/panyam/oneauth v0.4.10
+	github.com/panyam/oneauth/stores/gorm v0.4.10
 	gorm.io/driver/postgres v1.6.0
 	gorm.io/gorm v1.31.1
 )
