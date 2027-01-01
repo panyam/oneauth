@@ -151,7 +151,7 @@ func TestTokenExchange_Policy(t *testing.T) {
 	require.Equal(t, http.StatusOK, status, body)
 	assert.Equal(t, &apiauth.TokenExchangePolicyRequest{
 		ClientID: exchangeClient, Subject: "alice@corp.example.com", SubjectIssuer: env.idpIssuer,
-		Actor: &core.Actor{Subject: "bot", Issuer: env.idpIssuer}, Audience: []string{deskURL},
+		Actor: &core.Actor{Subject: "bot", Issuer: env.idpIssuer}, ActorAdded: true, Audience: []string{deskURL},
 		Scopes: []string{"read"}, RequestedTokenType: apiauth.TokenTypeAccessToken,
 	}, got)
 
@@ -178,6 +178,10 @@ func TestTokenExchange_Policy(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, status)
 	require.NotNil(t, got)
 	assert.Nil(t, got.Actor)
+
+	_, _ = env.exchange(t, jwt.MapClaims{"act": map[string]any{"sub": "earlier"}}, nil)
+	assert.Equal(t, "earlier", got.Actor.Subject)
+	assert.False(t, got.ActorAdded, "the earlier actor came with the user's token")
 }
 
 // The whole of issue 333 with the AS's own tokens: the user signed in, and the

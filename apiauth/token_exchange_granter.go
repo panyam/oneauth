@@ -194,7 +194,7 @@ func (x *tokenExchanger) TokenExchange(ctx context.Context, req *TokenExchangeRe
 
 	if gErr := x.checkPolicy(ctx, &TokenExchangePolicyRequest{
 		ClientID: clientID, Subject: subject.subject, SubjectIssuer: subject.issuer, Scopes: scopes,
-		Actor: actor, ActorNamed: named,
+		Actor: actor, ActorAdded: req.ActorToken != "", ActorNamed: named,
 		Audience: audience, RequestedTokenType: requestedType, AuthorizationDetails: req.AuthorizationDetails,
 	}); gErr != nil {
 		return nil, gErr

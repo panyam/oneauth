@@ -48,6 +48,7 @@ type loginFixture struct {
 	http     *http.Client
 	clientID string
 	redirect string
+	cfg      *Config
 }
 
 func newLoginFixture(t *testing.T) *loginFixture {
@@ -98,6 +99,7 @@ code_flow:
 			return http.ErrUseLastResponse
 		}},
 		redirect: "http://127.0.0.1:9/callback",
+		cfg:      cfg,
 	}
 
 	reg, _ := json.Marshal(map[string]any{

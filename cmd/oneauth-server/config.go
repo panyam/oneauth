@@ -35,6 +35,8 @@ type Config struct {
 	// grants for JWTs from these upstream IdPs, and advertises both in
 	// grant_types_supported. Empty leaves both grants off (issue 521).
 	TrustedAssertionIssuers []TrustedAssertionIssuerConfig `yaml:"trusted_assertion_issuers"`
+
+	TokenExchange TokenExchangeConfig `yaml:"token_exchange"`
 }
 
 // CodeFlowConfig toggles and configures the RFC 6749 §4.1
@@ -299,7 +301,8 @@ type JWTConfig struct {
 	// (OneAuthConfig.AllowedResources, issue 521). A request naming one with
 	// `resource` gets a token whose aud is that resource; one naming any
 	// other gets invalid_target. Empty ignores `resource`, and tokens carry
-	// Audience.
+	// Audience. A token exchange takes its `resource` and `audience` from this
+	// list too, and when it is empty only Audience can be named.
 	Resources                 []string `yaml:"resources"`
 	AuthorizationDetailsTypes []string `yaml:"authorization_details_types"` // RFC 9396 supported types (advertised in AS metadata)
 
