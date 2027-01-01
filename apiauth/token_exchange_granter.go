@@ -98,9 +98,8 @@ func NewTokenExchanger(cfg TokenExchangerConfig) TokenExchanger {
 }
 
 // TokenExchange trades subject_token for the requested token type per
-// RFC 8693. The access_token path matches the legacy
-// APIAuth.handleTokenExchangeGrant; the id-jag path mints an ID-JAG for the
-// MCP EMA flow.
+// RFC 8693: an access token, or an ID-JAG for the MCP EMA flow. Refusals are
+// *GrantError.
 func (x *tokenExchanger) TokenExchange(ctx context.Context, req *TokenExchangeRequest) (*TokenExchangeResponse, error) {
 	if len(x.trustedIssuers) == 0 && x.ownTokens == nil {
 		return nil, unsupportedGrantType("token-exchange grant not configured")
@@ -243,9 +242,8 @@ func (x *tokenExchanger) issueIDJAG(ctx context.Context, req *TokenExchangeReque
 		resource = req.Resources[0]
 	}
 
-	// The authenticated client is the
-	// ID-JAG `client_id` claim so the redeeming AS can bind the eventual
-	// access token to the client the IdP vouched for.
+	// The ID-JAG's client_id is the client that authenticated, so the
+	// redeeming AS can bind the access token to it.
 	res, err := x.idjagIssuer.CreateIDJAG(ctx, &CreateIDJAGRequest{
 		Subject:              subject,
 		Audience:             req.Audiences[0],

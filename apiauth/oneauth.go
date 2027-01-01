@@ -321,7 +321,8 @@ type OneAuthConfig struct {
 
 	// TrustedAssertionIssuers lists upstream IdPs whose JWT assertions
 	// the token endpoint accepts for the jwt-bearer (RFC 7523 §2.1)
-	// and token-exchange (RFC 8693) grants. Empty disables both.
+	// and token-exchange (RFC 8693) grants. Empty disables both, unless
+	// ExchangeOwnTokens turns token exchange on.
 	TrustedAssertionIssuers []TrustedAssertionIssuer
 
 	// ExchangeOwnTokens lets a client exchange an access token this AS
