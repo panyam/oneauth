@@ -324,6 +324,17 @@ type OneAuthConfig struct {
 	// and token-exchange (RFC 8693) grants. Empty disables both.
 	TrustedAssertionIssuers []TrustedAssertionIssuer
 
+	// ExchangeOwnTokens lets a client exchange an access token this AS
+	// issued (subject_token_type access_token), and turns on the
+	// token-exchange grant without any TrustedAssertionIssuers. An agent that
+	// signed a user in uses it to get a token for each server it calls. List
+	// those servers in AllowedResources.
+	//
+	// The client must be the one the token was issued to, or be named in its
+	// aud. The new token expires no later than the original. Off by default
+	// (#344).
+	ExchangeOwnTokens bool
+
 	// IDJAGIssuer, when non-nil, opts the token-exchange grant into
 	// issuing ID-JAGs (requested_token_type=...:id-jag) for the MCP
 	// Enterprise-Managed Authorization flow (SEP-990). Nil (default)
@@ -550,7 +561,7 @@ func NewOneAuth(cfg OneAuthConfig) *OneAuth {
 	case cfg.KidStore != nil:
 		keyLookup = cfg.KidStore
 	}
-	validator := NewJWTValidator(JWTValidatorConfig{
+	validatorConfig := JWTValidatorConfig{
 		SigningKeySource: cfg.SigningKeySource,
 		OwnKeyClientID:   cfg.OwnKeyClientID,
 		KeyLookup:        keyLookup,
@@ -562,7 +573,8 @@ func NewOneAuth(cfg OneAuthConfig) *OneAuth {
 		AudienceFunc:     cfg.AudienceFunc,
 		Hooks:            cfg.Hooks.Security,
 		TracerProvider:   cfg.TracerProvider,
-	})
+	}
+	validator := NewJWTValidator(validatorConfig)
 
 	// Wire the introspector — the validator, plus the refresh store so
 	// refresh tokens can be introspected too (RFC 7662 §2.1)
@@ -633,8 +645,18 @@ func NewOneAuth(cfg OneAuthConfig) *OneAuth {
 			AppStore:        cfg.AppStore,
 			Authenticator:   authenticator,
 		})
+	}
+	if len(cfg.TrustedAssertionIssuers) > 0 || cfg.ExchangeOwnTokens {
+		var ownTokens TokenValidator
+		if cfg.ExchangeOwnTokens {
+			own := validatorConfig
+			own.OwnKeysOnly = true
+			own.Audience, own.AudienceFunc = "", nil
+			ownTokens = NewJWTValidator(own)
+		}
 		tokenExchanger = NewTokenExchanger(TokenExchangerConfig{
 			TrustedIssuers:   cfg.TrustedAssertionIssuers,
+			OwnTokens:        ownTokens,
 			DefaultAudience:  cfg.Audience,
 			DefaultIssuer:    cfg.Issuer,
 			Issuer:           issuer,

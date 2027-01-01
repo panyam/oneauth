@@ -2,8 +2,11 @@ package apiauth
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
+	"slices"
 	"strings"
+	"time"
 
 	"github.com/golang-jwt/jwt/v5"
 
@@ -19,10 +22,66 @@ type exchangeParty struct {
 	hasScopes  bool
 	details    []core.AuthorizationDetail
 	hasDetails bool
+
+	// own marks an access token this AS issued. audience and expiresAt are
+	// set only for one: the new token keeps within both.
+	own       bool
+	audience  []string
+	expiresAt time.Time
+}
+
+// checkTokenType refuses a token type the exchange can't validate. param is
+// the request parameter it came in.
+func (x *tokenExchanger) checkTokenType(param, typ string) *GrantError {
+	var types []string
+	if len(x.trustedIssuers) > 0 {
+		types = append(types, TokenTypeJWT, TokenTypeIDToken)
+	}
+	if x.ownTokens != nil {
+		types = append(types, TokenTypeAccessToken)
+	}
+	if !slices.Contains(types, typ) {
+		return invalidRequest(param + " must be one of " + strings.Join(types, ", "))
+	}
+	return nil
+}
+
+// exchangeParty validates a subject_token or actor_token and reads it. param
+// says which, for the error. Every refusal is invalid_request, which RFC 8693
+// §2.2.2 requires for a token that is invalid or unacceptable.
+//
+// A jwt or id_token comes from a trusted issuer and names this AS as its
+// audience, so the issuer meant it to be presented here. An access token says
+// nothing like that: it may be one the client received as a resource server.
+// So the client must be who the token was issued to, or be named in its aud.
+// Otherwise any API a user calls could trade the user's token for one that
+// works elsewhere.
+func (x *tokenExchanger) exchangeParty(ctx context.Context, param, token, typ, clientID string) (*exchangeParty, *GrantError) {
+	if typ != TokenTypeAccessToken {
+		claims, _, err := ValidateAssertion(x.trustedIssuers, x.defaultAudience, x.defaultIssuer, token)
+		if err != nil {
+			return nil, invalidRequest(param + ": " + err.Error())
+		}
+		return partyFromAssertion(claims), nil
+	}
+	resp, err := x.ownTokens.ValidateToken(ctx, &ValidateTokenRequest{Token: token})
+	if err != nil || resp == nil || resp.Info == nil {
+		return nil, invalidRequest(param + ": not a valid access token from this server")
+	}
+	info := resp.Info
+	if info.ClientID != clientID && !slices.Contains(info.Audience, clientID) {
+		return nil, invalidRequest(param + ": the access token was not issued to this client or for it")
+	}
+	return &exchangeParty{
+		subject: info.Subject, issuer: x.defaultIssuer,
+		scopes: info.Scopes, hasScopes: true,
+		details: info.AuthorizationDetails, hasDetails: true,
+		own: true, audience: info.Audience, expiresAt: info.ExpiresAt,
+	}, nil
 }
 
 // partyFromAssertion reads a JWT ValidateAssertion accepted.
-func partyFromAssertion(claims jwt.MapClaims) (*exchangeParty, error) {
+func partyFromAssertion(claims jwt.MapClaims) *exchangeParty {
 	p := &exchangeParty{}
 	p.subject, _ = claims["sub"].(string)
 	p.issuer, _ = claims["iss"].(string)
@@ -33,7 +92,7 @@ func partyFromAssertion(claims jwt.MapClaims) (*exchangeParty, error) {
 			p.details = parseAuthorizationDetailsFromClaims(list)
 		}
 	}
-	return p, nil
+	return p
 }
 
 // claimedScopes reads the scopes an upstream token lists, and whether it lists

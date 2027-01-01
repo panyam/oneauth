@@ -22,6 +22,7 @@ import (
 // working until they migrate to TokenEndpointHandler.
 type tokenExchanger struct {
 	trustedIssuers  []TrustedAssertionIssuer
+	ownTokens       TokenValidator
 	defaultAudience string
 	defaultIssuer   string
 	issuer          TokenIssuer
@@ -35,8 +36,14 @@ type tokenExchanger struct {
 // needs. Build via NewTokenExchanger.
 type TokenExchangerConfig struct {
 	// TrustedIssuers lists upstream IdPs whose subject_tokens the grant
-	// accepts. MUST be non-empty for the grant to do anything.
+	// accepts. With none, and no OwnTokens, the grant is not configured.
 	TrustedIssuers []TrustedAssertionIssuer
+
+	// OwnTokens validates an access token this AS issued, and turns on
+	// subject_token_type access_token. Nil refuses that type. It must accept
+	// only tokens the AS signed itself (JWTValidatorConfig.OwnKeysOnly), and
+	// must not check the audience, since the token may be for any resource.
+	OwnTokens TokenValidator
 
 	// DefaultAudience / DefaultIssuer supply the RFC 7523 §3 audience
 	// fallback used when validating the subject_token and a
@@ -69,11 +76,11 @@ type TokenExchangerConfig struct {
 	AppStore core.AppRegistrationStore
 }
 
-// NewTokenExchanger constructs a TokenExchanger. cfg.TrustedIssuers MUST be
-// non-empty for the grant to do anything.
+// NewTokenExchanger constructs a TokenExchanger.
 func NewTokenExchanger(cfg TokenExchangerConfig) TokenExchanger {
 	return &tokenExchanger{
 		trustedIssuers:  cfg.TrustedIssuers,
+		ownTokens:       cfg.OwnTokens,
 		defaultAudience: cfg.DefaultAudience,
 		defaultIssuer:   cfg.DefaultIssuer,
 		issuer:          cfg.Issuer,
@@ -89,7 +96,7 @@ func NewTokenExchanger(cfg TokenExchangerConfig) TokenExchanger {
 // APIAuth.handleTokenExchangeGrant; the id-jag path mints an ID-JAG for the
 // MCP EMA flow.
 func (x *tokenExchanger) TokenExchange(ctx context.Context, req *TokenExchangeRequest) (*TokenExchangeResponse, error) {
-	if len(x.trustedIssuers) == 0 {
+	if len(x.trustedIssuers) == 0 && x.ownTokens == nil {
 		return nil, unsupportedGrantType("token-exchange grant not configured")
 	}
 	if req == nil {
@@ -101,11 +108,8 @@ func (x *tokenExchanger) TokenExchange(ctx context.Context, req *TokenExchangeRe
 	if req.SubjectTokenType == "" {
 		return nil, invalidRequest("subject_token_type parameter required")
 	}
-	// Both a raw JWT (RFC 8693 §2.1.1) and an OIDC id_token are validated
-	// the same way — as a signed JWT from a trusted issuer. The MCP EMA
-	// client presents an id_token as the subject_token, so accept both.
-	if req.SubjectTokenType != TokenTypeJWT && req.SubjectTokenType != TokenTypeIDToken {
-		return nil, invalidRequest("only subject_token_type=" + TokenTypeJWT + " or " + TokenTypeIDToken + " is supported")
+	if gErr := x.checkTokenType("subject_token_type", req.SubjectTokenType); gErr != nil {
+		return nil, gErr
 	}
 
 	requestedType := req.RequestedTokenType
@@ -121,15 +125,9 @@ func (x *tokenExchanger) TokenExchange(ctx context.Context, req *TokenExchangeRe
 		return nil, err
 	}
 
-	claims, _, err := ValidateAssertion(x.trustedIssuers, x.defaultAudience, x.defaultIssuer, req.SubjectToken)
-	if err != nil {
-		// RFC 8693 §2.2.2: an invalid subject or actor token is
-		// invalid_request, not invalid_grant.
-		return nil, invalidRequest("subject_token: " + err.Error())
-	}
-	subject, err := partyFromAssertion(claims)
-	if err != nil {
-		return nil, err
+	subject, gErr := x.exchangeParty(ctx, "subject_token", req.SubjectToken, req.SubjectTokenType, clientID)
+	if gErr != nil {
+		return nil, gErr
 	}
 
 	if err := core.ValidateAll(req.AuthorizationDetails); err != nil {
@@ -145,12 +143,22 @@ func (x *tokenExchanger) TokenExchange(ctx context.Context, req *TokenExchangeRe
 	}
 
 	if requestedType == TokenTypeIDJAG {
+		// The ID-JAG draft takes an identity assertion. An access token says
+		// what its holder may do, not that the user just signed in.
+		if subject.own {
+			return nil, invalidRequest("requested_token_type=" + TokenTypeIDJAG + " needs an id_token or jwt subject_token")
+		}
 		return x.issueIDJAG(ctx, req, clientID, subject.subject, scopes)
 	}
 
 	audience, gErr := x.exchangeAudience(req)
 	if gErr != nil {
 		return nil, gErr
+	}
+	if len(audience) == 0 {
+		// A token already limited to one resource stays limited to it, in
+		// place of moving to the AS's default.
+		audience = subject.audience
 	}
 
 	tok, err := x.issuer.CreateAccessToken(ctx, &CreateAccessTokenRequest{
@@ -160,6 +168,7 @@ func (x *tokenExchanger) TokenExchange(ctx context.Context, req *TokenExchangeRe
 		Scopes:               scopes,
 		AuthorizationDetails: req.AuthorizationDetails,
 		Confirmation:         req.Confirmation,
+		NotAfter:             subject.expiresAt,
 	})
 	if err != nil {
 		return nil, serverError("failed to create token")
