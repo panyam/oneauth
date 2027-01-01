@@ -209,12 +209,7 @@ func (a *clientAuthenticator) authenticateSecret(req *AuthenticateClientRequest)
 	if err != nil || resp == nil || resp.Record == nil {
 		return nil, errInvalidClient
 	}
-	rec := resp.Record
-	storedKey, ok := rec.Key.([]byte)
-	if !ok {
-		return nil, errInvalidClient
-	}
-	if !constantTimeEqual(string(storedKey), req.ClientSecret) {
+	if !clientSecretMatches(resp.Record, req.ClientSecret) {
 		return nil, errInvalidClient
 	}
 	return &AuthenticateClientResponse{ClientID: req.ClientID, Method: "client_secret"}, nil
