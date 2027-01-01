@@ -2,7 +2,6 @@ package apiauth
 
 import (
 	"context"
-	"log"
 
 	"github.com/panyam/oneauth/core"
 )
@@ -27,6 +26,7 @@ type tokenExchanger struct {
 	defaultIssuer   string
 	issuer          TokenIssuer
 	idjagIssuer     IDJAGIssuer
+	resources       []string
 	appStore        core.AppRegistrationStore
 	authenticator   ClientAuthenticator
 }
@@ -54,6 +54,10 @@ type TokenExchangerConfig struct {
 	// authorization grant is off by default per #344.
 	IDJAGIssuer IDJAGIssuer
 
+	// AllowedResources are the resources and audiences an access token can
+	// be exchanged for, besides DefaultAudience. Empty allows only that one.
+	AllowedResources []string
+
 	// Authenticator authenticates the client, which every exchange
 	// requires. Nil refuses them all.
 	Authenticator ClientAuthenticator
@@ -74,6 +78,7 @@ func NewTokenExchanger(cfg TokenExchangerConfig) TokenExchanger {
 		defaultIssuer:   cfg.DefaultIssuer,
 		issuer:          cfg.Issuer,
 		idjagIssuer:     cfg.IDJAGIssuer,
+		resources:       cfg.AllowedResources,
 		appStore:        cfg.AppStore,
 		authenticator:   cfg.Authenticator,
 	}
@@ -143,15 +148,15 @@ func (x *tokenExchanger) TokenExchange(ctx context.Context, req *TokenExchangeRe
 		return x.issueIDJAG(ctx, req, clientID, subject.subject, scopes)
 	}
 
-	// access_token path — audience/resource remain advisory here until
-	// audience-targeting lands on CreateAccessToken (issue tracked separately).
-	if req.Audience != "" || req.Resource != "" {
-		log.Printf("apiauth: token-exchange — audience=%q resource=%q params accepted but advisory for access_token output; issued token uses default audience.", req.Audience, req.Resource)
+	audience, gErr := x.exchangeAudience(req)
+	if gErr != nil {
+		return nil, gErr
 	}
 
 	tok, err := x.issuer.CreateAccessToken(ctx, &CreateAccessTokenRequest{
 		Subject:              subject.subject,
 		ClientID:             clientID,
+		Audience:             audience,
 		Scopes:               scopes,
 		AuthorizationDetails: req.AuthorizationDetails,
 		Confirmation:         req.Confirmation,
@@ -177,8 +182,16 @@ func (x *tokenExchanger) issueIDJAG(ctx context.Context, req *TokenExchangeReque
 	if x.idjagIssuer == nil {
 		return nil, invalidRequest("requested_token_type=" + TokenTypeIDJAG + " is not enabled (wire an IDJAGIssuer to opt in)")
 	}
-	if req.Audience == "" {
+	if len(req.Audiences) == 0 {
 		return nil, invalidRequest("audience parameter required for requested_token_type=" + TokenTypeIDJAG)
+	}
+	// An ID-JAG has one aud, the AS that redeems it, and one resource.
+	if len(req.Audiences) > 1 || len(req.Resources) > 1 {
+		return nil, invalidTarget("requested_token_type=" + TokenTypeIDJAG + " takes one audience and at most one resource")
+	}
+	var resource string
+	if len(req.Resources) == 1 {
+		resource = req.Resources[0]
 	}
 
 	// The authenticated client is the
@@ -186,10 +199,10 @@ func (x *tokenExchanger) issueIDJAG(ctx context.Context, req *TokenExchangeReque
 	// access token to the client the IdP vouched for.
 	res, err := x.idjagIssuer.CreateIDJAG(ctx, &CreateIDJAGRequest{
 		Subject:              subject,
-		Audience:             req.Audience,
+		Audience:             req.Audiences[0],
 		ClientID:             clientID,
 		Scopes:               scopes,
-		Resource:             req.Resource,
+		Resource:             resource,
 		AuthorizationDetails: req.AuthorizationDetails,
 	})
 	if err != nil {

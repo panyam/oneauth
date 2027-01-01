@@ -184,24 +184,3 @@ func TestTokenExchangeGrant_ExpiredSubjectToken(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, status)
 	assert.Equal(t, "invalid_request", body["error"])
 }
-
-// TestTokenExchangeGrant_AudienceParamAcceptedAdvisory — RFC 8693
-// audience param is parsed but currently advisory; the grant succeeds
-// regardless. (Future commits will bind it into the issued aud claim.)
-func TestTokenExchangeGrant_AudienceParamAcceptedAdvisory(t *testing.T) {
-	env := newJwtBearerTestEnv(t)
-	subjectToken := env.mintAssertion(t, nil)
-
-	form := url.Values{}
-	form.Set("grant_type", apiauth.TokenExchangeGrantType)
-	asExchangeClient(form)
-	form.Set("subject_token", subjectToken)
-	form.Set("subject_token_type", apiauth.TokenTypeJWT)
-	form.Set("audience", "https://downstream.example.com")
-	form.Set("resource", "https://downstream.example.com/api")
-
-	status, body := postForm(t, env.apiAuth, form)
-	assert.Equal(t, http.StatusOK, status,
-		"audience/resource params MUST be accepted (advisory in Phase 1)")
-	assert.NotEmpty(t, body["access_token"])
-}

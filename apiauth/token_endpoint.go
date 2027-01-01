@@ -179,6 +179,7 @@ func parseTokenRequest(r *http.Request) (*core.TokenRequest, *GrantError) {
 			Resource:            r.PostForm.Get("resource"),
 			Resources:           r.PostForm["resource"],
 			Audience:            r.PostForm.Get("audience"),
+			Audiences:           r.PostForm["audience"],
 		}
 		if adStr := r.PostForm.Get("authorization_details"); adStr != "" {
 			if err := json.Unmarshal([]byte(adStr), &req.AuthorizationDetails); err != nil {
@@ -595,8 +596,8 @@ func (h *TokenEndpointHandler) dispatchTokenExchange(w http.ResponseWriter, r *h
 		SubjectToken:         req.SubjectToken,
 		SubjectTokenType:     req.SubjectTokenType,
 		RequestedTokenType:   req.RequestedTokenType,
-		Resource:             req.Resource,
-		Audience:             req.Audience,
+		Resources:            req.ResourceIndicators(),
+		Audiences:            req.AudienceNames(),
 		Scopes:               core.ParseScopes(req.Scope),
 		AuthorizationDetails: req.AuthorizationDetails,
 		ClientID:             clientID,

@@ -248,8 +248,10 @@ type OneAuthConfig struct {
 	// invalid_target. A code's resources stay with its refresh token, and a
 	// later token request may narrow them but not widen them (§2.2).
 	//
-	// Empty ignores `resource`, as the AS did before supporting it, and
-	// tokens carry Audience. The device and password grants ignore it too.
+	// A token exchange checks its `resource` and `audience` against this
+	// list and Audience, and refuses any other, even when the list is empty.
+	// The other grants ignore `resource` when it is empty, and tokens carry
+	// Audience.
 	AllowedResources []string
 
 	// PasswordGranter, when non-nil, opts the AS into OAuth 2.0 RFC 6749
@@ -632,13 +634,14 @@ func NewOneAuth(cfg OneAuthConfig) *OneAuth {
 			Authenticator:   authenticator,
 		})
 		tokenExchanger = NewTokenExchanger(TokenExchangerConfig{
-			TrustedIssuers:  cfg.TrustedAssertionIssuers,
-			DefaultAudience: cfg.Audience,
-			DefaultIssuer:   cfg.Issuer,
-			Issuer:          issuer,
-			IDJAGIssuer:     cfg.IDJAGIssuer,
-			AppStore:        cfg.AppStore,
-			Authenticator:   authenticator,
+			TrustedIssuers:   cfg.TrustedAssertionIssuers,
+			DefaultAudience:  cfg.Audience,
+			DefaultIssuer:    cfg.Issuer,
+			Issuer:           issuer,
+			IDJAGIssuer:      cfg.IDJAGIssuer,
+			AllowedResources: cfg.AllowedResources,
+			AppStore:         cfg.AppStore,
+			Authenticator:    authenticator,
 		})
 	}
 

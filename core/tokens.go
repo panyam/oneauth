@@ -238,6 +238,10 @@ type TokenRequest struct {
 	// parameter of a form-encoded request in order. Resource is the first
 	// of them, and a JSON request sets only Resource.
 	Resources []string `json:"resources,omitempty"`
+
+	// Audiences holds every RFC 8693 §2.1 audience the request named, since
+	// the parameter may repeat. Audience holds the first.
+	Audiences []string `json:"audiences,omitempty"`
 }
 
 // ResourceIndicators returns the request's RFC 8707 resource indicators:
@@ -248,6 +252,18 @@ func (r *TokenRequest) ResourceIndicators() []string {
 	}
 	if r.Resource != "" {
 		return []string{r.Resource}
+	}
+	return nil
+}
+
+// AudienceNames returns the request's RFC 8693 audiences: Audiences, or
+// Audience alone when only that is set.
+func (r *TokenRequest) AudienceNames() []string {
+	if len(r.Audiences) > 0 {
+		return r.Audiences
+	}
+	if r.Audience != "" {
+		return []string{r.Audience}
 	}
 	return nil
 }

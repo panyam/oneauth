@@ -119,3 +119,37 @@ func exchangeDetails(reg *core.AppRegistration, granted []core.AuthorizationDeta
 	}
 	return checkRARTypes(reg, requested)
 }
+
+// exchangeAudience returns the aud of the new access token: every resource and
+// audience the request names, or nil for the AS's default when it names none.
+//
+// A target must be one this AS issues tokens for. The other grants ignore
+// `resource` when no allowlist is set, but an exchange is a request for a token
+// that works at that target, so the client would get one that works somewhere
+// else and nothing to tell it so. It is invalid_target instead (RFC 8693
+// §2.2.2).
+func (x *tokenExchanger) exchangeAudience(req *TokenExchangeRequest) ([]string, *GrantError) {
+	allowed := x.resources
+	if x.defaultAudience != "" {
+		allowed = append(slices.Clone(allowed), x.defaultAudience)
+	}
+	if len(req.Resources) > 0 && len(allowed) == 0 {
+		return nil, invalidTarget("this authorization server issues no tokens for resource " + req.Resources[0])
+	}
+	resources, gErr := checkResources(allowed, req.Resources)
+	if gErr != nil {
+		return nil, gErr
+	}
+	out := slices.Clone(resources)
+	for _, a := range req.Audiences {
+		// An audience is a name the client and AS agree on, so unlike a
+		// resource it need not be a URI.
+		if !slices.Contains(allowed, a) {
+			return nil, invalidTarget("this authorization server issues no tokens for audience " + a)
+		}
+		if !slices.Contains(out, a) {
+			out = append(out, a)
+		}
+	}
+	return out, nil
+}

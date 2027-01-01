@@ -391,11 +391,15 @@ type TokenExchanger interface {
 // TokenExchangeRequest holds the inputs the token endpoint receives
 // for grant_type=urn:ietf:params:oauth:grant-type:token-exchange.
 type TokenExchangeRequest struct {
-	SubjectToken         string
-	SubjectTokenType     string
-	RequestedTokenType   string
-	Resource             string
-	Audience             string
+	SubjectToken       string
+	SubjectTokenType   string
+	RequestedTokenType string
+
+	// Resources and Audiences say where the new token will be used: RFC 8707
+	// resource URIs and RFC 8693 audience names. They become its aud.
+	Resources []string
+	Audiences []string
+
 	Scopes               []string
 	AuthorizationDetails []core.AuthorizationDetail
 

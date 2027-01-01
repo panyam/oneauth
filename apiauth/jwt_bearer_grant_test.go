@@ -39,6 +39,13 @@ type jwtBearerTestEnv struct {
 
 func newJwtBearerTestEnv(t *testing.T) *jwtBearerTestEnv {
 	t.Helper()
+	return newJwtBearerTestEnvWith(t, nil)
+}
+
+// newJwtBearerTestEnvWith is newJwtBearerTestEnv with a change to the AS's
+// config.
+func newJwtBearerTestEnvWith(t *testing.T, adjust func(*apiauth.OneAuthConfig)) *jwtBearerTestEnv {
+	t.Helper()
 
 	idpKey, err := rsa.GenerateKey(rand.Reader, 2048)
 	require.NoError(t, err)
@@ -47,7 +54,7 @@ func newJwtBearerTestEnv(t *testing.T) *jwtBearerTestEnv {
 	idpIssuer := "https://corp-idp.example.com"
 
 	ks, apps := exchangeClientStores(t, core.AppRegistration{ClientID: exchangeClient, Scope: "read write"})
-	fx := newAPIAuthFixture(apiauth.OneAuthConfig{
+	cfg := apiauth.OneAuthConfig{
 		KeyStore:   ks,
 		AppStore:   apps,
 		SigningKey: []byte("test-secret-key-for-testing-only"),
@@ -60,7 +67,11 @@ func newJwtBearerTestEnv(t *testing.T) *jwtBearerTestEnv {
 			Audiences:          []string{asAudience},
 			AcceptedAlgorithms: []string{"RS256"},
 		}},
-	}, nil)
+	}
+	if adjust != nil {
+		adjust(&cfg)
+	}
+	fx := newAPIAuthFixture(cfg, nil)
 
 	return &jwtBearerTestEnv{
 		apiAuth:    fx,
