@@ -71,6 +71,7 @@ func (ti *tokenIntrospector) Introspect(ctx context.Context, req *IntrospectRequ
 		// resource server that does not validate the JWT itself can still
 		// enforce the binding (RFC 9449 §6).
 		Cnf: info.Confirmation,
+		Act: info.Actor,
 	}
 
 	// Add scope as space-separated string

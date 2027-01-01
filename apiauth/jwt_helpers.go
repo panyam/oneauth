@@ -125,3 +125,13 @@ func constantTimeEqual(a, b string) bool {
 	}
 	return result == 0
 }
+
+// audienceStrings returns an aud value, a string or a list of them, as a
+// list. Anything else is nil.
+func audienceStrings(aud any) []string {
+	list, err := jwt.MapClaims{"aud": aud}.GetAudience()
+	if err != nil {
+		return nil
+	}
+	return list
+}

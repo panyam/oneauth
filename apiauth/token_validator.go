@@ -234,6 +234,10 @@ func (v *jwtValidator) ValidateToken(ctx context.Context, req *ValidateTokenRequ
 	if iat, err := claims.GetIssuedAt(); err == nil && iat != nil {
 		issuedAt = iat.Time
 	}
+	audience, _ := claims.GetAudience()
+	// A malformed act is not a reason to refuse the token: it grants
+	// nothing, and the raw claim is in CustomClaims.
+	actor, _ := core.ActorFromClaim(claims["act"])
 	return &ValidateTokenResponse{Info: &TokenInfo{
 		Subject:              userID,
 		Scopes:               scopes,
@@ -245,6 +249,8 @@ func (v *jwtValidator) ValidateToken(ctx context.Context, req *ValidateTokenRequ
 		TokenID:              tokenID,
 		ExpiresAt:            expiresAt,
 		IssuedAt:             issuedAt,
+		Audience:             audience,
+		Actor:                actor,
 	}}, nil
 }
 
@@ -524,6 +530,12 @@ func (i *jwtIssuer) CreateAccessToken(ctx context.Context, req *CreateAccessToke
 	details := req.AuthorizationDetails
 	now := time.Now()
 	expiresAt := now.Add(i.accessExpiry)
+	if !req.NotAfter.IsZero() && req.NotAfter.Before(expiresAt) {
+		if !req.NotAfter.After(now) {
+			return nil, fmt.Errorf("NotAfter has already passed")
+		}
+		expiresAt = req.NotAfter
+	}
 
 	jti, err := core.GenerateSecureToken()
 	if err != nil {
@@ -549,6 +561,9 @@ func (i *jwtIssuer) CreateAccessToken(ctx context.Context, req *CreateAccessToke
 	}
 	if !req.Confirmation.IsEmpty() {
 		claims["cnf"] = req.Confirmation
+	}
+	if req.Actor != nil {
+		claims["act"] = req.Actor
 	}
 	if i.issuer != "" {
 		claims["iss"] = i.issuer
@@ -602,7 +617,7 @@ func (i *jwtIssuer) CreateAccessToken(ctx context.Context, req *CreateAccessToke
 	i.hooks.fireOnIssued(subject, "direct")
 	return &CreateAccessTokenResponse{
 		Token:     tokenString,
-		ExpiresIn: int64(i.accessExpiry.Seconds()),
+		ExpiresIn: int64(expiresAt.Sub(now).Seconds()),
 		TokenType: tokenTypeFor(req.Confirmation),
 		TokenID:   jti,
 		ExpiresAt: expiresAt,

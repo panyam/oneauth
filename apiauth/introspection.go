@@ -158,6 +158,9 @@ func (h *IntrospectionHandler) ServeHTTP(w http.ResponseWriter, r *http.Request)
 	if !result.Cnf.IsEmpty() {
 		resp["cnf"] = result.Cnf
 	}
+	if result.Act != nil {
+		resp["act"] = result.Act
+	}
 
 	// Include authorization_details if present (RFC 9396 §9.1)
 	rawClaims := parseRawJWTClaims(token)
