@@ -101,14 +101,6 @@ func (c *AuthClient) TokenExchange(ctx context.Context, req *TokenExchangeReques
 		return nil, fmt.Errorf("TokenExchange: SubjectToken and SubjectTokenType are required")
 	}
 
-	c.mu.Lock()
-	defer c.mu.Unlock()
-
-	tokenEndpoint := c.serverURL + c.tokenEndpoint
-	if c.cachedASMeta != nil && c.cachedASMeta.TokenEndpoint != "" {
-		tokenEndpoint = c.cachedASMeta.TokenEndpoint
-	}
-
 	data := url.Values{
 		"grant_type":         {TokenExchangeGrantType},
 		"subject_token":      {req.SubjectToken},
@@ -133,7 +125,7 @@ func (c *AuthClient) TokenExchange(ctx context.Context, req *TokenExchangeReques
 		data.Set("scope", strings.Join(req.Scope, " "))
 	}
 
-	httpReq, err := c.buildTokenRequest(ctx, tokenEndpoint, data, req.ClientID, req.ClientSecret, req.ClientAssertion)
+	httpReq, err := c.buildExchangeRequest(ctx, data, req)
 	if err != nil {
 		return nil, err
 	}
@@ -166,6 +158,20 @@ func (c *AuthClient) TokenExchange(ctx context.Context, req *TokenExchangeReques
 		RefreshToken:    raw.RefreshToken,
 		Scope:           scopes,
 	}, nil
+}
+
+// buildExchangeRequest holds the lock only to read the AS metadata. An exchange
+// changes nothing on the client, so the HTTP call runs without the lock. Say an
+// agent exchanges for five servers at once: no exchange waits for another, and
+// neither does GetToken.
+func (c *AuthClient) buildExchangeRequest(ctx context.Context, data url.Values, req *TokenExchangeRequest) (*http.Request, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	tokenEndpoint := c.serverURL + c.tokenEndpoint
+	if c.cachedASMeta != nil && c.cachedASMeta.TokenEndpoint != "" {
+		tokenEndpoint = c.cachedASMeta.TokenEndpoint
+	}
+	return c.buildTokenRequest(ctx, tokenEndpoint, data, req.ClientID, req.ClientSecret, req.ClientAssertion)
 }
 
 // buildTokenRequest assembles a POST request to the token endpoint with

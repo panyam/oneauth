@@ -175,10 +175,13 @@ func parseTokenRequest(r *http.Request) (*core.TokenRequest, *GrantError) {
 			Assertion:           r.PostForm.Get("assertion"),
 			SubjectToken:        r.PostForm.Get("subject_token"),
 			SubjectTokenType:    r.PostForm.Get("subject_token_type"),
+			ActorToken:          r.PostForm.Get("actor_token"),
+			ActorTokenType:      r.PostForm.Get("actor_token_type"),
 			RequestedTokenType:  r.PostForm.Get("requested_token_type"),
 			Resource:            r.PostForm.Get("resource"),
 			Resources:           r.PostForm["resource"],
 			Audience:            r.PostForm.Get("audience"),
+			Audiences:           r.PostForm["audience"],
 		}
 		if adStr := r.PostForm.Get("authorization_details"); adStr != "" {
 			if err := json.Unmarshal([]byte(adStr), &req.AuthorizationDetails); err != nil {
@@ -594,9 +597,11 @@ func (h *TokenEndpointHandler) dispatchTokenExchange(w http.ResponseWriter, r *h
 	resp, err := h.OneAuth.TokenExchanger.TokenExchange(r.Context(), &TokenExchangeRequest{
 		SubjectToken:         req.SubjectToken,
 		SubjectTokenType:     req.SubjectTokenType,
+		ActorToken:           req.ActorToken,
+		ActorTokenType:       req.ActorTokenType,
 		RequestedTokenType:   req.RequestedTokenType,
-		Resource:             req.Resource,
-		Audience:             req.Audience,
+		Resources:            req.ResourceIndicators(),
+		Audiences:            req.AudienceNames(),
 		Scopes:               core.ParseScopes(req.Scope),
 		AuthorizationDetails: req.AuthorizationDetails,
 		ClientID:             clientID,

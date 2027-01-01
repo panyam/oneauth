@@ -91,6 +91,7 @@ type config struct {
 type confidentialClient struct {
 	clientID string
 	secret   string
+	scope    string
 }
 
 // Option configures a TestAuthServer.
@@ -107,6 +108,16 @@ type Option func(*config)
 func WithConfidentialClient(clientID, secret string) Option {
 	return func(c *config) {
 		c.confidentialClients = append(c.confidentialClients, confidentialClient{clientID: clientID, secret: secret})
+	}
+}
+
+// WithConfidentialClientScope is WithConfidentialClient with the client's
+// registered scope, space-separated. The registration limits what the client
+// can be granted, and a token exchange from a token that lists no scopes, such
+// as an OIDC ID token, grants nothing beyond it.
+func WithConfidentialClientScope(clientID, secret, scope string) Option {
+	return func(c *config) {
+		c.confidentialClients = append(c.confidentialClients, confidentialClient{clientID: clientID, secret: secret, scope: scope})
 	}
 }
 
@@ -354,6 +365,7 @@ func NewAuthServer(opts ...Option) (*TestAuthServer, error) {
 				ClientID:                cc.clientID,
 				TokenEndpointAuthMethod: "client_secret_post",
 				SigningAlg:              "HS256",
+				Scope:                   cc.scope,
 			}}); err != nil {
 				return nil, fmt.Errorf("testutil: register confidential client: %w", err)
 			}

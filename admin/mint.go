@@ -33,7 +33,8 @@ var mintStandardClaims = map[string]bool{
 //
 // customClaims is merged into the JWT alongside the standard claims (sub,
 // client_id, type, scopes, iat, exp). Keys colliding with standard claims
-// are logged and dropped — standard claims are owned by the minter.
+// are logged and dropped — standard claims are owned by the minter. The token
+// lasts DefaultMintTTL unless WithTTL says otherwise.
 //
 // The token has no iss or aud unless opts set them. A resource server that
 // checks either one (APIMiddleware with JWTIssuer or JWTAudience, mcpkit's
@@ -52,7 +53,6 @@ func MintResourceToken(userID, appClientID string, signingKey any, customClaims 
 		"type":      "access",
 		"scopes":    scopes,
 		"iat":       now.Unix(),
-		"exp":       now.Add(15 * time.Minute).Unix(),
 	}
 
 	if len(authzDetails) > 0 {
@@ -63,6 +63,11 @@ func MintResourceToken(userID, appClientID string, signingKey any, customClaims 
 	for _, opt := range opts {
 		opt(&o)
 	}
+	ttl := o.ttl
+	if ttl <= 0 {
+		ttl = DefaultMintTTL
+	}
+	claims["exp"] = now.Add(ttl).Unix()
 	if o.issuer != "" {
 		claims["iss"] = o.issuer
 	}
@@ -97,6 +102,19 @@ type MintOption func(*mintOptions)
 type mintOptions struct {
 	issuer   string
 	audience []string
+	ttl      time.Duration
+}
+
+// DefaultMintTTL is how long a token from MintResourceToken lasts without
+// WithTTL.
+const DefaultMintTTL = 15 * time.Minute
+
+// WithTTL sets how long the token lasts, in place of DefaultMintTTL. A
+// resource server can't take a minted token back, so a stolen one works until
+// it expires, and a shorter life limits that. Zero or a negative duration
+// keeps the default. exp is in whole seconds.
+func WithTTL(ttl time.Duration) MintOption {
+	return func(o *mintOptions) { o.ttl = ttl }
 }
 
 // WithIssuer sets the token's iss claim. An empty issuer leaves iss out, as

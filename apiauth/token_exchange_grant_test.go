@@ -33,6 +33,7 @@ func TestTokenExchangeGrant_HappyPath(t *testing.T) {
 
 	form := url.Values{}
 	form.Set("grant_type", apiauth.TokenExchangeGrantType)
+	asExchangeClient(form)
 	form.Set("subject_token", subjectToken)
 	form.Set("subject_token_type", apiauth.TokenTypeJWT)
 	form.Set("scope", "read")
@@ -54,6 +55,7 @@ func TestTokenExchangeGrant_DefaultRequestedTokenType(t *testing.T) {
 
 	form := url.Values{}
 	form.Set("grant_type", apiauth.TokenExchangeGrantType)
+	asExchangeClient(form)
 	form.Set("subject_token", subjectToken)
 	form.Set("subject_token_type", apiauth.TokenTypeJWT)
 	// requested_token_type intentionally omitted.
@@ -86,6 +88,7 @@ func TestTokenExchangeGrant_MissingSubjectToken(t *testing.T) {
 	env := newJwtBearerTestEnv(t)
 	form := url.Values{}
 	form.Set("grant_type", apiauth.TokenExchangeGrantType)
+	asExchangeClient(form)
 	form.Set("subject_token_type", apiauth.TokenTypeJWT)
 
 	status, body := postForm(t, env.apiAuth, form)
@@ -100,6 +103,7 @@ func TestTokenExchangeGrant_MissingSubjectTokenType(t *testing.T) {
 	subjectToken := env.mintAssertion(t, nil)
 	form := url.Values{}
 	form.Set("grant_type", apiauth.TokenExchangeGrantType)
+	asExchangeClient(form)
 	form.Set("subject_token", subjectToken)
 
 	status, body := postForm(t, env.apiAuth, form)
@@ -116,6 +120,7 @@ func TestTokenExchangeGrant_UnsupportedSubjectTokenType(t *testing.T) {
 
 	form := url.Values{}
 	form.Set("grant_type", apiauth.TokenExchangeGrantType)
+	asExchangeClient(form)
 	form.Set("subject_token", subjectToken)
 	form.Set("subject_token_type", apiauth.TokenTypeSAML2)
 
@@ -132,6 +137,7 @@ func TestTokenExchangeGrant_UnsupportedRequestedTokenType(t *testing.T) {
 
 	form := url.Values{}
 	form.Set("grant_type", apiauth.TokenExchangeGrantType)
+	asExchangeClient(form)
 	form.Set("subject_token", subjectToken)
 	form.Set("subject_token_type", apiauth.TokenTypeJWT)
 	form.Set("requested_token_type", apiauth.TokenTypeIDToken)
@@ -150,12 +156,13 @@ func TestTokenExchangeGrant_UntrustedIssuer(t *testing.T) {
 	})
 	form := url.Values{}
 	form.Set("grant_type", apiauth.TokenExchangeGrantType)
+	asExchangeClient(form)
 	form.Set("subject_token", subjectToken)
 	form.Set("subject_token_type", apiauth.TokenTypeJWT)
 
 	status, body := postForm(t, env.apiAuth, form)
 	assert.Equal(t, http.StatusBadRequest, status)
-	assert.Equal(t, "invalid_grant", body["error"])
+	assert.Equal(t, "invalid_request", body["error"])
 }
 
 // TestTokenExchangeGrant_ExpiredSubjectToken — same exp-validation
@@ -169,30 +176,11 @@ func TestTokenExchangeGrant_ExpiredSubjectToken(t *testing.T) {
 	})
 	form := url.Values{}
 	form.Set("grant_type", apiauth.TokenExchangeGrantType)
+	asExchangeClient(form)
 	form.Set("subject_token", subjectToken)
 	form.Set("subject_token_type", apiauth.TokenTypeJWT)
 
 	status, body := postForm(t, env.apiAuth, form)
 	assert.Equal(t, http.StatusBadRequest, status)
-	assert.Equal(t, "invalid_grant", body["error"])
-}
-
-// TestTokenExchangeGrant_AudienceParamAcceptedAdvisory — RFC 8693
-// audience param is parsed but currently advisory; the grant succeeds
-// regardless. (Future commits will bind it into the issued aud claim.)
-func TestTokenExchangeGrant_AudienceParamAcceptedAdvisory(t *testing.T) {
-	env := newJwtBearerTestEnv(t)
-	subjectToken := env.mintAssertion(t, nil)
-
-	form := url.Values{}
-	form.Set("grant_type", apiauth.TokenExchangeGrantType)
-	form.Set("subject_token", subjectToken)
-	form.Set("subject_token_type", apiauth.TokenTypeJWT)
-	form.Set("audience", "https://downstream.example.com")
-	form.Set("resource", "https://downstream.example.com/api")
-
-	status, body := postForm(t, env.apiAuth, form)
-	assert.Equal(t, http.StatusOK, status,
-		"audience/resource params MUST be accepted (advisory in Phase 1)")
-	assert.NotEmpty(t, body["access_token"])
+	assert.Equal(t, "invalid_request", body["error"])
 }

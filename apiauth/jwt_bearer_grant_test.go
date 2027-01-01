@@ -23,6 +23,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/panyam/oneauth/apiauth"
+	"github.com/panyam/oneauth/core"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -38,6 +39,13 @@ type jwtBearerTestEnv struct {
 
 func newJwtBearerTestEnv(t *testing.T) *jwtBearerTestEnv {
 	t.Helper()
+	return newJwtBearerTestEnvWith(t, nil)
+}
+
+// newJwtBearerTestEnvWith is newJwtBearerTestEnv with a change to the AS's
+// config.
+func newJwtBearerTestEnvWith(t *testing.T, adjust func(*apiauth.OneAuthConfig)) *jwtBearerTestEnv {
+	t.Helper()
 
 	idpKey, err := rsa.GenerateKey(rand.Reader, 2048)
 	require.NoError(t, err)
@@ -45,7 +53,10 @@ func newJwtBearerTestEnv(t *testing.T) *jwtBearerTestEnv {
 	asAudience := "https://oneauth-test/api/token"
 	idpIssuer := "https://corp-idp.example.com"
 
-	fx := newAPIAuthFixture(apiauth.OneAuthConfig{
+	ks, apps := exchangeClientStores(t, core.AppRegistration{ClientID: exchangeClient, Scope: "read write"})
+	cfg := apiauth.OneAuthConfig{
+		KeyStore:   ks,
+		AppStore:   apps,
 		SigningKey: []byte("test-secret-key-for-testing-only"),
 		SigningAlg: "HS256",
 		Issuer:     "oneauth-test",
@@ -56,7 +67,11 @@ func newJwtBearerTestEnv(t *testing.T) *jwtBearerTestEnv {
 			Audiences:          []string{asAudience},
 			AcceptedAlgorithms: []string{"RS256"},
 		}},
-	}, nil)
+	}
+	if adjust != nil {
+		adjust(&cfg)
+	}
+	fx := newAPIAuthFixture(cfg, nil)
 
 	return &jwtBearerTestEnv{
 		apiAuth:    fx,

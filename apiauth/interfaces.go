@@ -84,6 +84,16 @@ type CreateAccessTokenRequest struct {
 	// issuer's configured audience: the RFC 8707 resources the grant is
 	// bound to. One entry is a string aud, several an array.
 	Audience []string
+
+	// Actor, when non-nil, is the token's RFC 8693 §4.1 `act` claim: who
+	// acts for Subject. The token exchange grant sets it.
+	Actor *core.Actor
+
+	// NotAfter, when set, is the latest the token may expire. A token
+	// exchanged for an access token must not outlive it, or a client could
+	// exchange its way past the original's expiry. A later NotAfter than the
+	// issuer's own expiry changes nothing.
+	NotAfter time.Time
 }
 
 // CreateAccessTokenResponse is the output of TokenIssuer.CreateAccessToken.
@@ -381,11 +391,22 @@ type TokenExchanger interface {
 // TokenExchangeRequest holds the inputs the token endpoint receives
 // for grant_type=urn:ietf:params:oauth:grant-type:token-exchange.
 type TokenExchangeRequest struct {
-	SubjectToken         string
-	SubjectTokenType     string
-	RequestedTokenType   string
-	Resource             string
-	Audience             string
+	SubjectToken     string
+	SubjectTokenType string
+
+	// ActorToken proves who acts for the subject, and its type goes in
+	// ActorTokenType (RFC 8693 §2.1). Empty when the client acts as the
+	// subject alone.
+	ActorToken     string
+	ActorTokenType string
+
+	RequestedTokenType string
+
+	// Resources and Audiences say where the new token will be used: RFC 8707
+	// resource URIs and RFC 8693 audience names. They become its aud.
+	Resources []string
+	Audiences []string
+
 	Scopes               []string
 	AuthorizationDetails []core.AuthorizationDetail
 
@@ -651,7 +672,7 @@ type TokenInfo struct {
 	// ClientID is the token's client_id claim, or its azp claim when it has
 	// no client_id, as Keycloak's user tokens don't. It is empty when the
 	// grant had no client. TokenID is its jti, ExpiresAt its exp and IssuedAt its iat.
-	// All four come from the verified token (or the introspection response),
+	// These come from the verified token (or the introspection response),
 	// so callers acting on them never need to re-parse it unverified: a
 	// revocation, an audit record, or a connection that has to end at exp.
 	//
@@ -662,6 +683,15 @@ type TokenInfo struct {
 	TokenID   string
 	ExpiresAt time.Time
 	IssuedAt  time.Time
+
+	// Audience is the token's aud, or nil when it has none.
+	Audience []string
+
+	// Actor is the token's RFC 8693 §4.1 `act` claim: who acts for Subject,
+	// or nil when Subject acts alone. A server that records who did what
+	// records both. Actor is also nil for an act claim that isn't in the
+	// §4.1 shape, and CustomClaims["act"] still has that one.
+	Actor *core.Actor
 }
 
 // Note: IntrospectionResult is defined in introspection_client.go.

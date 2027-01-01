@@ -43,6 +43,7 @@ func TestEnterpriseManaged_E2E_TwoLegChain(t *testing.T) {
 		rsASIssuer  = "https://rs-as.example.com"
 		idpASAud    = "https://idp-as.example.com/api/token"
 		mcpClientID = "mcp-client-1"
+		mcpSecret   = "mcp-client-1-secret-of-32-bytes-o"
 		mcpServer   = "https://mcp.example.com"
 	)
 
@@ -51,6 +52,7 @@ func TestEnterpriseManaged_E2E_TwoLegChain(t *testing.T) {
 	idpSrv := testutil.NewTestAuthServer(t,
 		testutil.WithIssuer(idpASIssuer),
 		testutil.WithAudience(idpASAud),
+		testutil.WithConfidentialClientScope(mcpClientID, mcpSecret, "read"),
 		testutil.WithTrustedAssertionIssuers([]apiauth.TrustedAssertionIssuer{{
 			Issuer:             loginIssuer,
 			PublicKey:          &loginKey.PublicKey,
@@ -96,6 +98,7 @@ func TestEnterpriseManaged_E2E_TwoLegChain(t *testing.T) {
 	idp := client.NewAuthClient(idpSrv.URL(), nil, client.WithTokenEndpoint("/api/token"))
 	exch, err := idp.TokenExchange(context.Background(), &client.TokenExchangeRequest{
 		ClientID:           mcpClientID,
+		ClientSecret:       mcpSecret,
 		SubjectToken:       idToken,
 		SubjectTokenType:   apiauth.TokenTypeIDToken,
 		RequestedTokenType: apiauth.TokenTypeIDJAG,

@@ -1,5 +1,15 @@
 # Migration Guide
 
+## Next release: token exchange needs a client and a listed target (issue 619)
+
+The RFC 8693 grant used to give any scope to any caller with a valid subject token. Check these before upgrading if you use it:
+
+- **Register the client, with a secret or a key.** A public, unregistered or unauthenticated client gets `invalid_client`.
+- **Register the client's scopes** if your subject tokens list none, as OIDC ID tokens don't. The registration is then the limit. With no scopes on either side, asking for one is `invalid_scope`.
+- **List each target in `AllowedResources`** (`jwt.resources` on `oneauth-server`). Before, `audience` and `resource` were ignored. Now an unlisted one is `invalid_target`.
+- **A bad subject token is `invalid_request`**, where it was `invalid_grant`.
+- **Go callers of `TokenExchanger`** set the lists `Resources` and `Audiences` in place of `Resource` and `Audience`.
+
 ## Next release — `APIAuth` retired (#298)
 
 The legacy `apiauth.APIAuth` god struct is removed. The new wire-up is `apiauth.NewOneAuth` plus the per-concern HTTP factory methods on the returned `*OneAuth`.

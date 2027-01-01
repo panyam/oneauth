@@ -38,6 +38,7 @@ type jwtValidator struct {
 	ownKid         string // kid of signingKey; tokens it signed skip the tenant check
 	keySource      SigningKeySource
 	ownKeyClientID string
+	ownKeysOnly    bool
 }
 
 // resolveAudience returns the currently-expected audience: AudienceFunc's
@@ -84,6 +85,14 @@ type JWTValidatorConfig struct {
 	// key.
 	OwnKeyClientID string
 
+	// OwnKeysOnly accepts only tokens the AS signed itself: with SigningKey,
+	// SigningKeySource's key, or a key registered under OwnKeyClientID. The
+	// KeyStore also holds the keys of registered apps, which sign their own
+	// tokens (MintResourceToken) about any user they like. That is fine at a
+	// resource server that trusts the app, but an AS that reissued such a
+	// token would vouch for what the app wrote in it.
+	OwnKeysOnly bool
+
 	// TracerProvider opts the signature-verify hot path into SEP-414
 	// tracing. When set, ValidateToken emits an `oneauth.signature_verify`
 	// span (attributes: `jwt.alg`, `jwt.kid`). Nil keeps the path on the
@@ -108,6 +117,7 @@ func NewJWTValidator(cfg JWTValidatorConfig) TokenValidator {
 		ownKid:         kidOf(cfg.SigningKey, cfg.SigningAlg),
 		keySource:      cfg.SigningKeySource,
 		ownKeyClientID: cfg.OwnKeyClientID,
+		ownKeysOnly:    cfg.OwnKeysOnly,
 	}
 }
 
@@ -234,6 +244,10 @@ func (v *jwtValidator) ValidateToken(ctx context.Context, req *ValidateTokenRequ
 	if iat, err := claims.GetIssuedAt(); err == nil && iat != nil {
 		issuedAt = iat.Time
 	}
+	audience, _ := claims.GetAudience()
+	// A malformed act is not a reason to refuse the token: it grants
+	// nothing, and the raw claim is in CustomClaims.
+	actor, _ := core.ActorFromClaim(claims["act"])
 	return &ValidateTokenResponse{Info: &TokenInfo{
 		Subject:              userID,
 		Scopes:               scopes,
@@ -245,6 +259,8 @@ func (v *jwtValidator) ValidateToken(ctx context.Context, req *ValidateTokenRequ
 		TokenID:              tokenID,
 		ExpiresAt:            expiresAt,
 		IssuedAt:             issuedAt,
+		Audience:             audience,
+		Actor:                actor,
 	}}, nil
 }
 
@@ -334,6 +350,9 @@ func (v *jwtValidator) resolveKey(token *jwt.Token) (any, error) {
 			kidResp, err := v.keyLookup.GetKeyByKid(context.Background(), &keys.GetKeyByKidRequest{Kid: kid})
 			if err == nil && kidResp != nil && kidResp.Record != nil {
 				rec := kidResp.Record
+				if v.ownKeysOnly && (v.ownKeyClientID == "" || rec.ClientID != v.ownKeyClientID) {
+					return nil, fmt.Errorf("token was not signed by this server")
+				}
 				if token.Header["alg"] != rec.Algorithm {
 					v.hooks.fireOnAlgorithmMismatch(rec.Algorithm, fmt.Sprintf("%v", token.Header["alg"]))
 					return nil, fmt.Errorf("algorithm mismatch: expected %s, got %v", rec.Algorithm, token.Header["alg"])
@@ -348,7 +367,7 @@ func (v *jwtValidator) resolveKey(token *jwt.Token) (any, error) {
 		}
 
 		// Fall back to client_id claim
-		if claims, ok := token.Claims.(jwt.MapClaims); ok {
+		if claims, ok := token.Claims.(jwt.MapClaims); ok && !v.ownKeysOnly {
 			if clientID, ok := claims["client_id"].(string); ok && clientID != "" {
 				getResp, err := v.keyLookup.GetKey(context.Background(), &keys.GetKeyRequest{ClientID: clientID})
 				if err == nil && getResp != nil && getResp.Record != nil {
@@ -524,6 +543,12 @@ func (i *jwtIssuer) CreateAccessToken(ctx context.Context, req *CreateAccessToke
 	details := req.AuthorizationDetails
 	now := time.Now()
 	expiresAt := now.Add(i.accessExpiry)
+	if !req.NotAfter.IsZero() && req.NotAfter.Before(expiresAt) {
+		if !req.NotAfter.After(now) {
+			return nil, fmt.Errorf("NotAfter has already passed")
+		}
+		expiresAt = req.NotAfter
+	}
 
 	jti, err := core.GenerateSecureToken()
 	if err != nil {
@@ -549,6 +574,9 @@ func (i *jwtIssuer) CreateAccessToken(ctx context.Context, req *CreateAccessToke
 	}
 	if !req.Confirmation.IsEmpty() {
 		claims["cnf"] = req.Confirmation
+	}
+	if req.Actor != nil {
+		claims["act"] = req.Actor
 	}
 	if i.issuer != "" {
 		claims["iss"] = i.issuer
@@ -602,7 +630,7 @@ func (i *jwtIssuer) CreateAccessToken(ctx context.Context, req *CreateAccessToke
 	i.hooks.fireOnIssued(subject, "direct")
 	return &CreateAccessTokenResponse{
 		Token:     tokenString,
-		ExpiresIn: int64(i.accessExpiry.Seconds()),
+		ExpiresIn: int64(expiresAt.Sub(now).Seconds()),
 		TokenType: tokenTypeFor(req.Confirmation),
 		TokenID:   jti,
 		ExpiresAt: expiresAt,

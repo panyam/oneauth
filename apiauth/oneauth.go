@@ -248,8 +248,10 @@ type OneAuthConfig struct {
 	// invalid_target. A code's resources stay with its refresh token, and a
 	// later token request may narrow them but not widen them (§2.2).
 	//
-	// Empty ignores `resource`, as the AS did before supporting it, and
-	// tokens carry Audience. The device and password grants ignore it too.
+	// A token exchange checks its `resource` and `audience` against this
+	// list and Audience, and refuses any other, even when the list is empty.
+	// The other grants ignore `resource` when it is empty, and tokens carry
+	// Audience.
 	AllowedResources []string
 
 	// PasswordGranter, when non-nil, opts the AS into OAuth 2.0 RFC 6749
@@ -319,8 +321,25 @@ type OneAuthConfig struct {
 
 	// TrustedAssertionIssuers lists upstream IdPs whose JWT assertions
 	// the token endpoint accepts for the jwt-bearer (RFC 7523 §2.1)
-	// and token-exchange (RFC 8693) grants. Empty disables both.
+	// and token-exchange (RFC 8693) grants. Empty disables both, unless
+	// ExchangeOwnTokens turns token exchange on.
 	TrustedAssertionIssuers []TrustedAssertionIssuer
+
+	// ExchangeOwnTokens lets a client exchange an access token this AS
+	// issued (subject_token_type access_token), and turns on the
+	// token-exchange grant without any TrustedAssertionIssuers. An agent that
+	// signed a user in uses it to get a token for each server it calls. List
+	// those servers in AllowedResources.
+	//
+	// The client must be the one the token was issued to, or be named in its
+	// aud. The new token expires no later than the original. Off by default
+	// (#344).
+	ExchangeOwnTokens bool
+
+	// TokenExchangePolicy, when set, decides on every token exchange that
+	// passed the built-in checks. Without one, an actor is accepted only when
+	// the subject token's may_act claim names it. See TokenExchangePolicyFunc.
+	TokenExchangePolicy TokenExchangePolicyFunc
 
 	// IDJAGIssuer, when non-nil, opts the token-exchange grant into
 	// issuing ID-JAGs (requested_token_type=...:id-jag) for the MCP
@@ -548,7 +567,7 @@ func NewOneAuth(cfg OneAuthConfig) *OneAuth {
 	case cfg.KidStore != nil:
 		keyLookup = cfg.KidStore
 	}
-	validator := NewJWTValidator(JWTValidatorConfig{
+	validatorConfig := JWTValidatorConfig{
 		SigningKeySource: cfg.SigningKeySource,
 		OwnKeyClientID:   cfg.OwnKeyClientID,
 		KeyLookup:        keyLookup,
@@ -560,7 +579,8 @@ func NewOneAuth(cfg OneAuthConfig) *OneAuth {
 		AudienceFunc:     cfg.AudienceFunc,
 		Hooks:            cfg.Hooks.Security,
 		TracerProvider:   cfg.TracerProvider,
-	})
+	}
+	validator := NewJWTValidator(validatorConfig)
 
 	// Wire the introspector — the validator, plus the refresh store so
 	// refresh tokens can be introspected too (RFC 7662 §2.1)
@@ -631,14 +651,26 @@ func NewOneAuth(cfg OneAuthConfig) *OneAuth {
 			AppStore:        cfg.AppStore,
 			Authenticator:   authenticator,
 		})
+	}
+	if len(cfg.TrustedAssertionIssuers) > 0 || cfg.ExchangeOwnTokens {
+		var ownTokens TokenValidator
+		if cfg.ExchangeOwnTokens {
+			own := validatorConfig
+			own.OwnKeysOnly = true
+			own.Audience, own.AudienceFunc = "", nil
+			ownTokens = NewJWTValidator(own)
+		}
 		tokenExchanger = NewTokenExchanger(TokenExchangerConfig{
-			TrustedIssuers:  cfg.TrustedAssertionIssuers,
-			DefaultAudience: cfg.Audience,
-			DefaultIssuer:   cfg.Issuer,
-			Issuer:          issuer,
-			IDJAGIssuer:     cfg.IDJAGIssuer,
-			AppStore:        cfg.AppStore,
-			Authenticator:   authenticator,
+			TrustedIssuers:   cfg.TrustedAssertionIssuers,
+			OwnTokens:        ownTokens,
+			Policy:           cfg.TokenExchangePolicy,
+			DefaultAudience:  cfg.Audience,
+			DefaultIssuer:    cfg.Issuer,
+			Issuer:           issuer,
+			IDJAGIssuer:      cfg.IDJAGIssuer,
+			AllowedResources: cfg.AllowedResources,
+			AppStore:         cfg.AppStore,
+			Authenticator:    authenticator,
 		})
 	}
 

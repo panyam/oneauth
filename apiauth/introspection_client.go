@@ -91,6 +91,10 @@ type IntrospectionResult struct {
 	// `cnf.jkt` here so a resource server validating by introspection can
 	// enforce the same key binding as one validating the JWT locally.
 	Cnf *core.Confirmation `json:"cnf,omitempty"`
+
+	// Act is the token's RFC 8693 §4.1 actor, or nil when the subject acts
+	// alone.
+	Act *core.Actor `json:"act,omitempty"`
 }
 
 // Validate is the context-free convenience form of ValidateWithContext.
@@ -242,6 +246,8 @@ func (v *IntrospectionValidator) ValidateInfo(ctx context.Context, token string)
 		Confirmation: result.Cnf,
 		ClientID:     result.ClientID,
 		TokenID:      result.Jti,
+		Audience:     audienceStrings(result.Aud),
+		Actor:        result.Act,
 	}
 	if result.Exp != 0 {
 		info.ExpiresAt = time.Unix(result.Exp, 0)

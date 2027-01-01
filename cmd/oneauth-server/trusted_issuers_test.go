@@ -103,6 +103,27 @@ func postToken(t *testing.T, base string, form url.Values) (int, map[string]any)
 	return resp.StatusCode, body
 }
 
+// registerExchangeClient registers a client through DCR, as an operator's
+// agent would, and returns its credentials.
+func registerExchangeClient(t *testing.T, base, scope string) (id, secret string) {
+	t.Helper()
+	reg, err := json.Marshal(map[string]any{
+		"client_name": "agent", "scope": scope, "token_endpoint_auth_method": "client_secret_post",
+		"grant_types": []string{"client_credentials", "urn:ietf:params:oauth:grant-type:token-exchange"},
+	})
+	require.NoError(t, err)
+	resp, err := http.Post(base+"/apps/dcr", "application/json", strings.NewReader(string(reg)))
+	require.NoError(t, err)
+	defer resp.Body.Close()
+	var out struct {
+		ClientID     string `json:"client_id"`
+		ClientSecret string `json:"client_secret"`
+	}
+	require.Equal(t, http.StatusCreated, resp.StatusCode)
+	require.NoError(t, json.NewDecoder(resp.Body).Decode(&out))
+	return out.ClientID, out.ClientSecret
+}
+
 func TestTrustedAssertionIssuers_AdvertiseAndRedeemBothGrants(t *testing.T) {
 	key, pubPath := upstreamKey(t)
 	srv := trustedIssuerServer(t, fmt.Sprintf(`trusted_assertion_issuers:
@@ -121,10 +142,12 @@ func TestTrustedAssertionIssuers_AdvertiseAndRedeemBothGrants(t *testing.T) {
 	require.Equal(t, http.StatusOK, status, body)
 	assert.NotEmpty(t, body["access_token"])
 
+	clientID, secret := registerExchangeClient(t, srv.URL, "")
 	status, body = postToken(t, srv.URL, url.Values{
 		"grant_type":         {"urn:ietf:params:oauth:grant-type:token-exchange"},
 		"subject_token":      {assertion(t, key, upstreamIdP, trustedTestIssuer+"/api/token")},
 		"subject_token_type": {"urn:ietf:params:oauth:token-type:jwt"},
+		"client_id":          {clientID}, "client_secret": {secret},
 	})
 	require.Equal(t, http.StatusOK, status, body)
 	assert.NotEmpty(t, body["access_token"])
