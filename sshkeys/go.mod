@@ -5,7 +5,7 @@ go 1.26.9
 toolchain go1.27.5
 
 require (
-	github.com/panyam/oneauth v0.5.1
+	github.com/panyam/oneauth v0.5.2
 	golang.org/x/crypto v0.57.0
 )
 
