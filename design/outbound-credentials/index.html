@@ -364,7 +364,7 @@
 </ul>
 <p><code>Config.Resource</code> is the API, such as <code>entra.GraphResource</code> or <code>entra.DatabricksResource</code>, and the request asks for its <code>/.default</code> scope. <code>ForResource</code> gives the same sign-in a second resource, with its own cache. The source caches the token and fetches again within <code>DefaultRefreshBefore</code> of expiry, and concurrent callers share one fetch.</p>
 <p>A <code>Config</code> may come from a stored record. So the managed identity and identity endpoint URLs come only from <code>Option</code>s, and <code>New</code> refuses a managed identity <code>Config</code> with an authority. It also refuses a plain-http authority on any host but loopback, since the request sends the secret or assertion. <code>entratest</code> is a fake Entra that checks secrets, assertions and federated tokens as Entra does.</p>
-<p><code>outbound.AccessTokenSource</code> wraps any source for a caller that wants <code>Token() (string, error)</code>, such as mcpkit&rsquo;s <code>client.WithTokenSource</code>.</p>
+<p><code>outbound.AccessTokenSource</code> wraps any source for a caller that wants <code>Token() (string, error)</code>, such as mcpkit&rsquo;s <code>client.WithTokenSource</code>. Its <code>Invalidate</code> drops the source&rsquo;s cached token, so mcpkit&rsquo;s retry after a 401 gets a new one.</p>
 <h2 id="encryption-at-rest">Encryption at rest <a class="anchor" href="#encryption-at-rest">¶</a></h2>
 <p><code>keys.Sealer</code> holds the AES-256-GCM code that used to be private to <code>EncryptedKeyStorage</code>. Both key stores and <code>UserTokens</code> now use it.</p>
 <ul>
