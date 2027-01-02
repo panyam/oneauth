@@ -113,6 +113,7 @@ The OpenID Foundation suite offers 81 plans (the harness's `/api/plan/available`
 | Plan | Modules | Status | Why, or where it's tracked |
 |---|---|---|---|
 | `fapi2-security-profile-final-test-plan` | 68 | Runs | `SUITE=oidf-fapi2` (`make testoidf`), mission 98 |
+| `fapi2-message-signing-final-test-plan` | 86 | Runs | `SUITE=oidf-fapi2-ms` (`make testoidf`), mission 592, with signed request objects and JARM. This variant runs 66 of the 86 modules |
 | `oidcc-basic-certification-test-plan` | 38 | Runs | `SUITE=oidf-basic-op` (`make testoidf`), mission 477 |
 | `oidcc-formpost-basic-certification-test-plan` | 38 | Runs | `SUITE=oidf-formpost-basic` (`make testoidf`), issue 500. The Basic OP modules with `response_mode=form_post`, so the Basic OP entries in `known-gaps.yaml` name it too |
 | `oidcc-implicit-certification-test-plan` | 31 | Runs | `SUITE=oidf-implicit` (`make testoidf`), issue 526. One static client registered for `id_token` and `id_token token`, with `code_flow.implicit` on (issue 507). The plan runs most modules once per response type, 54 runs in all |
@@ -123,8 +124,6 @@ The OpenID Foundation suite offers 81 plans (the harness's `/api/plan/available`
 | `fapi-ciba-id1-test-plan` | 71 | Needs a feature | CIBA: #341 |
 | `fapi1-advanced-final-brazil-dcr-test-plan` | 18 | Needs a feature | Open Finance Brasil profile: #161 |
 | `fapi1-advanced-final-test-plan` | 69 | Needs a feature | FAPI 1 Advanced: PS256 (#330), JARM (#409), mTLS-bound tokens (#335) |
-| `fapi2-message-signing-final-test-plan` | 86 | Needs a feature | JAR (#338), JARM (#409) and HTTP Message Signatures (#152) |
-| `fapi2-message-signing-id1-test-plan` | 80 | Needs a feature | JAR (#338), JARM (#409) and HTTP Message Signatures (#152) |
 | `fapi2-security-profile-final-brazil-dcr-test-plan` | 17 | Needs a feature | Open Finance Brasil profile: #161 |
 | `fapi2-security-profile-id2-brazil-dcr-test-plan` | 17 | Needs a feature | Open Finance Brasil profile: #161 |
 | `oidcc-3rdparty-init-login-certification-test-plan` | 2 | Needs a feature | Third-party-initiated login (`initiate_login_uri`, OIDC Core §4): not filed |
@@ -171,6 +170,7 @@ The OpenID Foundation suite offers 81 plans (the harness's `/api/plan/available`
 | `authzen-pdp-resource-search-test-plan` | 20 | Not applicable | AuthZEN policy decision point: oneauth is not a PDP |
 | `authzen-pdp-subject-search-test-plan` | 25 | Not applicable | AuthZEN policy decision point: oneauth is not a PDP |
 | `ekyc-test-plan-oidccore` | 12 | Not applicable | eKYC and Identity Assurance (verified claims): not in scope |
+| `fapi2-message-signing-id1-test-plan` | 80 | Not applicable | Implementer's Draft 1, superseded by the final plan oneauth runs |
 | `fapi2-security-profile-id2-test-plan` | 67 | Not applicable | Implementer's Draft 2, superseded by the final profile oneauth runs |
 | `oid4vci-1_0-issuer-haip-test-plan` | 61 | Not applicable | OpenID for Verifiable Credentials (issuer, wallet, verifier): not in scope |
 | `oid4vci-1_0-issuer-test-plan` | 21 | Not applicable | OpenID for Verifiable Credentials (issuer, wallet, verifier): not in scope |
@@ -204,7 +204,7 @@ Every OIDF module that doesn't pass has a `known-gaps.yaml` entry. This table gr
 | Public clients without PKCE | `oidcc-test-plan`'s `none` variant sends public clients without PKCE, so every flow stops at `code_challenge is required`. The variant isn't run. | Won't do. RFC 9700 §2.1.1 and OAuth 2.1 require PKCE from public clients. |
 | Unsigned ID tokens (`alg: none`) | `idtoken-unsigned` is skipped | Won't do. |
 | The `typ: ID` claim in the ID token | `server` warns in every OIDC plan | Won't do, per issue 339. Relying-party libraries refuse a JOSE `typ` header other than `JWT`. |
-| Request objects and `request_uri` (JAR) | `request-uri-unsigned` and `request-uri-signed-rs256` fail. `unsigned-request-object-...` is skipped, and fails in the Form Post plan, which puts `response_mode` only inside the object. `ensure-request-object-with-redirect-uri` ends in REVIEW on oneauth's refusal. | Roadmap, issue 338. FAPI 2.0 Message Signing and FAPI 1 need it too. |
+| Request objects and `request_uri` (JAR) | `request-uri-unsigned` and `request-uri-signed-rs256` fail. `unsigned-request-object-...` is skipped, and fails in the Form Post plan, which puts `response_mode` only inside the object. `ensure-request-object-with-redirect-uri` ends in REVIEW on oneauth's refusal. | oneauth supports request objects (issue 338), and the FAPI 2.0 Message Signing plan tests them. The OIDC plans run with JAR off. Turning it on there is issue 599. |
 | Client logo, policy and terms on the consent page | `registration-logo-uri`, `-policy-uri` and `-tos-uri` end in REVIEW | Review. The consent page shows them (issue 507), and each entry's evidence checks the captured page. |
 | Error pages and re-login pages | `ensure-registered-redirect-uri`, `ensure-redirect-uri-in-authorization-request`, `redirect-uri-query-mismatch`, `redirect-uri-query-added`, `prompt-login` and `max-age-1` end in REVIEW | Review. oneauth shows the right page, and each entry's evidence checks the captured page says so. |
 
@@ -215,7 +215,7 @@ Every OIDF module that doesn't pass has a `known-gaps.yaml` entry. This table gr
 - **Repo:** [gitlab.com/openid/conformance-suite](https://gitlab.com/openid/conformance-suite) (Apache 2.0; GitHub mirror at `openid-certification/conformance-suite` is read-only)
 - **Runs as:** Docker Compose stack (Java + Spring Boot + MongoDB + httpd). Uses `localhost.emobix.co.uk:8443` (resolves to 127.0.0.1, ships a real cert chain) so callbacks can be HTTPS.
 - **Drives in CI** via the suite's published Python wrapper (headless). The harness, server config and baselines are checked into our repo at `tests/oidf-conformance/`.
-- **Plans:** see §2.2. Config, Basic OP, Form Post Basic OP, Dynamic OP, `oidcc-test-plan` and FAPI 2.0 run today. §2.3 says why each module that doesn't pass doesn't.
+- **Plans:** see §2.2. Config, Basic OP, Form Post Basic OP, Dynamic OP, `oidcc-test-plan`, FAPI 2.0 and FAPI 2.0 Message Signing run today. §2.3 says why each module that doesn't pass doesn't.
 
 OIDF cert (the paid logo) is **not** a goal. We run the tests; we do not submit results.
 
@@ -250,7 +250,7 @@ These RFCs have no public conformance tooling. We write them as transport-agnost
 
 FAPI 1.0, FAPI-CIBA, OpenID Federation, OID4VCI, EUDI Wallet, regional Open Banking profiles. The OIDF suite has plans for all of these; we will not run them.
 
-FAPI 2.0 is no longer on this list. oneauth implements the FAPI 2.0 Security Profile (`OneAuthConfig.FAPI2`, 0.1.52 and 0.1.54), and its OIDF plan runs in `make testoidf` (mission #98) (see [`docs/SECURITY_AUDIT.md`](SECURITY_AUDIT.md) for the caveats). JARM is mission #409 and mTLS certificate-bound tokens are #335. See [`docs/gaps/AUTHLETE_GAP_ANALYSIS.md`](gaps/AUTHLETE_GAP_ANALYSIS.md) for the rationale.
+FAPI 2.0 is no longer on this list. oneauth implements the FAPI 2.0 Security Profile (`OneAuthConfig.FAPI2`, 0.1.52 and 0.1.54), and its OIDF plan runs in `make testoidf` (mission #98) (see [`docs/SECURITY_AUDIT.md`](SECURITY_AUDIT.md) for the caveats). JAR and JARM are supported too, and the Message Signing plan runs them (mission 592). mTLS certificate-bound tokens are #335. See [`docs/gaps/AUTHLETE_GAP_ANALYSIS.md`](gaps/AUTHLETE_GAP_ANALYSIS.md) for the rationale.
 
 ---
 

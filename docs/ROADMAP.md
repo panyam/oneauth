@@ -245,7 +245,7 @@ A FAPI 2.0 client signs each authorization request (JAR, RFC 9101), pushes it th
 | # | Delivery | Status |
 |---|---|---|
 | 594 | The exercise, its ratchet and the conformance suite (issue 593) | Merged |
-| — | `OneAuthConfig.JAR`: request objects at PAR and `/authorize`, `require_signed_request_object`, `request_object_signing_alg` (issue 338) | In review |
+| 600 | `OneAuthConfig.JAR`: request objects at PAR and `/authorize`, `require_signed_request_object`, `request_object_signing_alg` (issue 338) | Merged |
 
 Not done: `request_uri` fetched from a client URL, and the OIDC plans with JAR on (issue 599); encrypted request objects (issue 332).
 
