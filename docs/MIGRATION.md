@@ -1,6 +1,6 @@
 # Migration Guide
 
-## Next release: token exchange needs a client and a listed target (issue 619)
+## v0.5.0: token exchange needs a client and a listed target (issue 619)
 
 The RFC 8693 grant used to give any scope to any caller with a valid subject token. Check these before upgrading if you use it:
 
